@@ -1,0 +1,9 @@
+{
+  "appId": "com.personal.siddurapp",
+  "appName": "הנשמה שלי",
+  "webDir": "www",
+  "android": { "backgroundColor": "#FCF1E7" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_notify", "iconColor": "#E99A5F" }
+  }
+}

@@ -6,7 +6,7 @@
   --r: 16px; --shadow: 0 2px 10px rgba(156, 112, 76, .10), 0 1px 2px rgba(156, 112, 76, .06);
   --ui: "Noto Sans Hebrew", "Roboto", system-ui, sans-serif; --num: "Roboto", "Noto Sans Hebrew", sans-serif;
   --serif: "Frank Ruhl Libre", "Noto Serif Hebrew", serif;
-  --nav-h: 76px; --safe-b: env(safe-area-inset-bottom, 0px);
+  --nav-h: 76px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
@@ -23,7 +23,7 @@ input { font: inherit; color: inherit; }
 
 /* ---------- App frame ---------- */
 #app { position: fixed; inset: 0; }
-.screen { position: absolute; inset: 0; isolation: isolate; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+.screen { position: absolute; inset: 0; padding-top: var(--safe-t); isolation: isolate; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 28%, #FBEBDC 55%, var(--bg-bot) 100%); }
 .screen.light { background: linear-gradient(180deg, #FBEADC 0%, #FDF3EA 30%, #FEF6EF 100%); }
 .screen.soft { background: radial-gradient(120% 60% at 50% 55%, #FCE7D6 0%, rgba(252,231,214,0) 70%), linear-gradient(180deg, #FCF1E7 0%, #FDF3EA 100%); }
@@ -246,6 +246,11 @@ input { font: inherit; color: inherit; }
 .search { height: 48px; border-radius: var(--r); background: #fff; box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; padding: 0 14px; }
 .search input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; }
 .search .ms { color: #6B7385; font-size: 22px; }
+.sw { width: 44px; height: 26px; border-radius: 13px; background: #DCD4CD; position: relative; flex: none; transition: background .2s; }
+.sw i { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: right .2s; }
+.sw.on { background: var(--orange); }
+.sw.on i { right: 21px; }
+.li .rtime { margin-left: 4px; }
 .search button .ms { color: #fff; font-size: 21px; }
 .bgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 .bcard { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); text-align: right; }

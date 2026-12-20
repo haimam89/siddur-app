@@ -2,6 +2,7 @@ import { $, $$, esc, icon, heNum, toast } from "./util.js";
 import { S, save, push, back, sheet, markDone, refreshRoot } from "./app.js";
 import { KABBALOT, KABBALA_DAYS, TEFILLIN_STEPS, BRACHOT, FOODS, WALL_VERSES, APP_NAME } from "./data.js";
 import { getText, TANAKH_VERSION, clean } from "./sefaria.js";
+import { isNative, syncReminders, askPermission, testReminder, remSettings, DAILY } from "./notify.js";
 
 const topbar = (t, { close = false, center = false, extra = "" } = {}) =>
   `<div class="topbar"><button class="ib" data-b>${icon(close ? "close" : "chevron_right")}</button><div class="t ${center ? "center" : ""}">${esc(t)}</div>${extra}${center ? `<span style="width:40px"></span>` : ""}</div>`;
@@ -52,7 +53,8 @@ function openKabbalaDetail(k) {
         const start = new Date(); start.setHours(0, 0, 0, 0);
         S.kabbalot.unshift({ id: k.id + "-" + Date.now(), kid: k.id, text: k.text, icon: k.icon, color: k.color, days, time, start: start.getTime(), end: start.getTime() + days * 86400000, log: {} });
         save(); scheduleReminders();
-        if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+        if (isNative()) askPermission().then(() => syncReminders(S));
+        else if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
         history.go(-2); setTimeout(() => { refreshRoot(); toast("בהצלחה! קבלה חדשה התחילה"); }, 120);
       };
     };
@@ -83,14 +85,16 @@ export function openMyKabbalot() {
     el.onclick = (e) => {
       if (e.target.closest("[data-b]")) return back();
       if (e.target.closest("[data-new]")) return openKabbalaPicker();
-      const x = e.target.closest("[data-x]"); if (x) { S.kabbalot = S.kabbalot.filter((k) => k.id !== x.dataset.x); save(); draw(); return; }
+      const x = e.target.closest("[data-x]"); if (x) { S.kabbalot = S.kabbalot.filter((k) => k.id !== x.dataset.x); save(); scheduleReminders(); draw(); return; }
       const d = e.target.closest("[data-did]"); if (d) { const k = S.kabbalot.find((k) => k.id === d.dataset.did); k.log[new Date().toDateString()] = true; markDone("kabbala"); save(); draw(); toast("כל הכבוד!"); }
     };
   }, { onClose: refreshRoot });
 }
-// Reminders while the app is open (a web app can't wake itself without a push server).
+// Installed app: real notifications through Android (arrive even when the app is closed).
+// Browser version: only while the app is open (a web page can't wake itself without a push server).
 let remTimer = null;
 export function scheduleReminders() {
+  if (isNative()) { syncReminders(S); return; }
   clearInterval(remTimer);
   remTimer = setInterval(() => {
     const now = new Date(); if (now.getDay() === 6) return;
@@ -104,6 +108,39 @@ export function scheduleReminders() {
 }
 scheduleReminders();
 
+/* ====================== REMINDER SETTINGS ====================== */
+export function openReminders() {
+  const R = remSettings(S); save();
+  push((el) => {
+    const draw = () => {
+      el.innerHTML = `${topbar("תזכורות")}
+      <div class="pad" style="padding-top:8px;padding-bottom:40px">
+        <div class="list"><div class="li"><span class="lbl">לשלוח לי תזכורות</span><button class="sw ${R.on ? "on" : ""}" data-all aria-label="הפעלה"><i></i></button></div></div>
+        <div class="group-h" style="margin-top:20px"><span class="h-sec">תזכורות יומיות</span></div>
+        <div class="list" style="${R.on ? "" : "opacity:.45;pointer-events:none"}">${DAILY.map((d) => `<div class="li">
+          <span class="lbl">${d.label}</span>
+          <label class="num rtime" style="direction:ltr;color:var(--navy);font-weight:600;padding:4px 10px;border-radius:9px;background:#FBEEE3;position:relative">${R[d.id].t}<input type="time" data-t="${d.id}" value="${R[d.id].t}" style="position:absolute;inset:0;opacity:0"></label>
+          <button class="sw ${R[d.id].on ? "on" : ""}" data-o="${d.id}" aria-label="${d.label}"><i></i></button></div>`).join("")}</div>
+        <p class="muted" style="font-size:13px;line-height:1.6;margin:12px 2px">תזכורות הקבלות נקבעות בכל קבלה בנפרד. בשבת לא נשלחות תזכורות (שבת מיום שישי ב-15:00).</p>
+        ${isNative() ? `<button class="btn sq" data-test style="margin-top:8px">${icon("notifications_active")}לשלוח תזכורת לבדיקה</button>`
+          : `<p class="muted" style="font-size:13px;line-height:1.6;margin:12px 2px">בגרסת הדפדפן התזכורות מגיעות רק כשהאפליקציה פתוחה. באפליקציה המותקנת הן מגיעות תמיד.</p>`}
+      </div>`;
+      $$("[data-t]", el).forEach((i) => (i.onchange = () => { if (i.value) { R[i.dataset.t].t = i.value; save(); scheduleReminders(); draw(); } }));
+    };
+    draw();
+    el.onclick = async (e) => {
+      if (e.target.closest("[data-b]")) return back();
+      if (e.target.closest("[data-all]")) { R.on = !R.on; if (R.on && isNative()) await askPermission(); save(); scheduleReminders(); return draw(); }
+      const o = e.target.closest("[data-o]"); if (o) { R[o.dataset.o].on = !R[o.dataset.o].on; save(); scheduleReminders(); return draw(); }
+      if (e.target.closest("[data-test]")) {
+        const ok = await testReminder();
+        toast(ok ? "תזכורת תגיע בעוד 5 שניות. אפשר לצאת מהאפליקציה" : "צריך לאשר התראות לאפליקציה בהגדרות הטלפון");
+        if (ok) syncReminders(S);
+      }
+    };
+  });
+}
+
 /* ====================== MEAT / MILK TIMER ====================== */
 export function openMeatSheet() {
   let h = 6;
@@ -112,7 +149,7 @@ export function openMeatSheet() {
     <button class="btn sq" id="st" style="margin-top:24px">התחל</button>`, (sh, close) => {
     const rg = $("#rg", sh);
     rg.oninput = () => { h = +rg.value; $("#hv", sh).textContent = h; $("#hl", sh).textContent = h === 1 ? "שעה" : "שעות"; };
-    $("#st", sh).onclick = () => { S.meatTimer = { start: Date.now(), end: Date.now() + h * 3600000 }; save(); close(); refreshRoot(); toast(`נזכיר לך בעוד ${h === 1 ? "שעה" : h + " שעות"}`); };
+    $("#st", sh).onclick = () => { S.meatTimer = { start: Date.now(), end: Date.now() + h * 3600000 }; save(); scheduleReminders(); close(); refreshRoot(); toast(`נזכיר לך בעוד ${h === 1 ? "שעה" : h + " שעות"}`); };
   });
 }
 

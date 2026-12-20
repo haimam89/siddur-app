@@ -2,7 +2,7 @@ import { $, $$, esc, icon, heNum, tehillimToday, nameLetters, verses119ForLetter
 import { S, save, push, back, sheet, registerTab, setTab, markDone, refreshRoot } from "./app.js";
 import { SIDDUR_GROUPS, TANAKH, CHAT_SUGGESTIONS, APP_NAME } from "./data.js";
 import { getText, getSiddurIndex, clean, TANAKH_VERSION, SIDDUR } from "./sefaria.js";
-export { openKabbalaPicker, openMyKabbalot, openMeatSheet, openTefillin, openBrachot, openWallpaper } from "./extras.js";
+export { openKabbalaPicker, openMyKabbalot, openMeatSheet, openTefillin, openBrachot, openWallpaper, scheduleReminders } from "./extras.js";
 import { openTefillin, openBrachot, openWallpaper } from "./extras.js";
 
 /* ====================== READER ======================
@@ -407,6 +407,7 @@ export function openSettings() {
           <button class="li" data-a="name"><span class="lbl">שם עברי</span><span class="muted">${esc(S.name || "-")}</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="age"><span class="lbl">גיל</span><span class="muted num">${S.age}</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="gender"><span class="lbl">מגדר</span><span class="muted">${S.gender === "woman" ? "אישה" : "גבר"}</span>${icon("chevron_left", "chev")}</button>
+          <button class="li" data-a="rem"><span class="lbl">תזכורות</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="kab"><span class="lbl">הקבלות שלי</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="key"><span class="lbl">חיבור הצ'אט (Gemini)</span><span class="muted">${S.geminiKey ? "מחובר" : "לא מחובר"}</span>${icon("chevron_left", "chev")}</button>
         </div>
@@ -423,6 +424,7 @@ export function openSettings() {
         $("#s", sh).onclick = () => { const v = +$("#ag", sh).value; if (v > 0 && v < 130) { S.age = v; save(); } c(); draw(); }; });
       if (a === "gender") { S.gender = S.gender === "woman" ? "man" : "woman"; save(); draw(); }
       if (a === "kab") import("./extras.js").then((m) => m.openMyKabbalot());
+      if (a === "rem") import("./extras.js").then((m) => m.openReminders());
       if (a === "key") keySheet(draw);
       if (a === "reset") sheet(`<h3>לאפס הכל?</h3><p>הרצף, הקבלות, ההדגשות והשיחות יימחקו.</p><button class="btn" id="y" style="background:#C0503A">כן, לאפס</button>`, (sh) => {
         $("#y", sh).onclick = () => { localStorage.clear(); location.reload(); }; });

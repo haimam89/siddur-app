@@ -167,7 +167,7 @@ async function onHomeClick(e, el) {
   else if (act === "kabbala-new") M.openKabbalaPicker();
   else if (act === "kabbalot") M.openMyKabbalot();
   else if (act === "meat") M.openMeatSheet();
-  else if (act === "meat-stop") { S.meatTimer = null; save(); refreshRoot(); }
+  else if (act === "meat-stop") { S.meatTimer = null; save(); M.scheduleReminders(); refreshRoot(); }
   else if (act === "parasha-toggle") { $("#parasha .body", el).classList.toggle("hidden"); }
   else if (act === "parasha-read" && calendar && calendar.parasha) M.openParasha(calendar.parasha);
   else if (act === "ask-parasha") M.openAsk(`תן לי דבר תורה קצר על פרשת ${calendar && calendar.parasha ? calendar.parasha.displayValue.he : "השבוע"}`);
@@ -181,7 +181,15 @@ async function start() {
   if (!S.onboarded) { (await import("./onboarding.js")).startOnboarding(); return; }
   nav.classList.add("on");
   setTab("home");
+  M.scheduleReminders(); // installed app: top up the next weeks of reminders each time it opens
 }
+// tapping a notification opens the matching screen
+import("./notify.js").then((N) => N.onNotificationTap(async (open) => {
+  if (!open || open === "home" || !S.onboarded) return;
+  const M = await import("./screens.js");
+  if (open === "kabbalot") return M.openMyKabbalot();
+  const c = CARDS.find((x) => x.id === open); if (c) M.openCard(c);
+}));
 export function finishOnboarding() {
   S.onboarded = true; save();
   closeAll(); app.innerHTML = ""; root = null;
@@ -192,7 +200,7 @@ start();
 // keep the meat-milk timer live
 setInterval(() => { if (S.meatTimer && tab === "home" && !stack.length) refreshRoot(); }, 30000);
 
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && !window.Capacitor?.isNativePlatform?.()) {
   const had = !!navigator.serviceWorker.controller;
   addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {}));
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !stack.length) location.reload(); });

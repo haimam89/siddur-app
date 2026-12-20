@@ -1,0 +1,14 @@
+{
+  "name": "hanshama-sheli-native",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "sync": "node copy-web.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1"
+  }
+}

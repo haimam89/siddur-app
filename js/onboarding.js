@@ -192,7 +192,11 @@ const VIEWS = {
       { progress: false, cta: "המשך" });
     $("[data-a=next]", el).dataset.a = "remind";
     $("[data-a=remind]", el).onclick = async () => {
-      try { if ("Notification" in window && Notification.permission === "default") S.remindersOK = (await Notification.requestPermission()) === "granted"; } catch {}
+      try {
+        const N = await import("./notify.js");
+        if (N.isNative()) { S.remindersOK = await N.askPermission(); if (S.remindersOK) N.syncReminders(S); }
+        else if ("Notification" in window && Notification.permission === "default") S.remindersOK = (await Notification.requestPermission()) === "granted";
+      } catch {}
       save(); next();
     };
   },
