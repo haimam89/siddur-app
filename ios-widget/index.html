@@ -2,41 +2,98 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>ווידג'ט לאייפון · הנשמה שלי</title>
 <link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Frank+Ruhl+Libre:wght@400;500;700&display=swap">
 <style>
-body{margin:0;font-family:-apple-system,"Noto Sans Hebrew",sans-serif;background:linear-gradient(#F4D3B8,#FCF1E7 40%);color:#24344F;min-height:100vh}
+body{margin:0;font-family:"Noto Sans Hebrew",-apple-system,sans-serif;background:linear-gradient(#F4D3B8,#FCF1E7 40%);color:#24344F;min-height:100vh}
 main{max-width:520px;margin:0 auto;padding:28px 18px 50px}
-h1{font-size:26px;margin:6px 0 4px}.muted{color:rgba(36,52,79,.65);font-size:14.5px;line-height:1.6}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:18px;margin:0 0 10px}.muted{color:rgba(36,52,79,.65);font-size:14.5px;line-height:1.6}
 .card{background:#fff;border-radius:22px;box-shadow:0 4px 18px rgba(120,80,40,.12);padding:16px 18px;margin:14px 0}
 ol{margin:0;padding-inline-start:20px;line-height:1.9;font-size:15.5px}
-code{background:#F3EBDC;border-radius:6px;padding:1px 6px;font-size:14px;white-space:nowrap}
-button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:700;background:#E99A5F;color:#fff;text-decoration:none;font-family:inherit}
+button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:700;background:#E99A5F;color:#fff;text-decoration:none;font-family:inherit;cursor:pointer}
 .btn.sec{background:#fff;color:#C9824A;box-shadow:inset 0 0 0 2px #E99A5F;margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:6px 0;border-bottom:1px solid #F3EBDC}td:first-child{font-weight:700;width:40%}
-#ok{display:none;text-align:center;color:#4E8A5A;font-weight:700;margin-top:8px}
+.ok{display:none;text-align:center;color:#4E8A5A;font-weight:700;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 12px}
+.chips button{width:auto;padding:8px 16px;border-radius:20px;font-size:15px;font-weight:600;background:#F6EEE4;color:#24344F}
+.chips button.on{background:#E99A5F;color:#fff}
+.lbl{font-size:13px;color:rgba(36,52,79,.6);font-weight:600;margin:8px 2px 2px}
+.wgrow{display:flex;gap:10px;justify-content:center;padding:4px 2px 8px;overflow-x:auto}
+.wgrow button{all:unset;cursor:pointer}
+.wgrow .paper{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#8A8F99}
+.wgrow .paper span{width:46px;height:56px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+.wgrow .paper.on span{outline:2.5px solid #E99A5F;outline-offset:2px}
+.wgrow.fl button{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.wgrow.fl button img{width:38px;height:38px}.wgrow.fl button.on{outline:2.5px solid #E99A5F;outline-offset:2px}
+.prev{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:12px 0}
+.prev img{border-radius:20px;box-shadow:0 4px 14px rgba(40,30,20,.18)}
+#param{font-size:20px;font-weight:700;text-align:center;background:#F6EEE4;border-radius:14px;padding:12px;margin:8px 0 10px;letter-spacing:.3px}
 </style></head><body><main>
 <a href="../" style="color:#C9824A;text-decoration:none;font-size:15px">→ חזרה לאפליקציה</a>
 <h1>ווידג'ט לאייפון</h1>
-<p class="muted">פסוק היום, חיזוק או פרשת השבוע על מסך הבית, מתחלפים לבד. בעזרת האפליקציה החינמית Scriptable.</p>
-<div class="card"><ol>
+<p class="muted">פסוק היום, חיזוק או פרשת השבוע על מסך הבית, על נייר ופרח כמו בטפט, מתחלפים לבד. בעזרת האפליקציה החינמית Scriptable.</p>
+
+<div class="card"><h2>1. התקנה (פעם אחת)</h2><ol>
 <li>מתקינים את <b>Scriptable</b> מה־App Store (חינם).</li>
-<li>לוחצים כאן על <b>העתק סקריפט</b>.</li>
+<li>לוחצים על <b>העתק סקריפט</b> כאן למטה.</li>
 <li>פותחים את Scriptable ← <b>+</b> למעלה ← מדביקים ← לוחצים על השם למעלה וקוראים לו <b>הנשמה שלי</b> ← <b>Done</b>.</li>
+</ol>
+<button id="copyScript" style="margin-top:12px">העתק סקריפט</button><div class="ok" id="ok1">הועתק ✓ עכשיו להדביק ב־Scriptable</div>
+<a class="btn sec" href="https://apps.apple.com/app/scriptable/id1405459188">להורדת Scriptable</a></div>
+
+<div class="card"><h2>2. מעצבים את הווידג'ט</h2>
+<div class="lbl">מה להציג</div><div class="chips" id="types"></div>
+<div id="contentRow"><div class="lbl">מאיפה הפסוקים</div><div class="chips" id="contents"></div></div>
+<div class="lbl">נייר ופרח</div><div id="pick"></div>
+<div class="prev"><img id="pw" style="width:62%"><img id="ps" style="width:32%"></div>
+<div class="lbl">ה־Parameter של הווידג'ט הזה</div><div id="param"></div>
+<button id="copyParam">העתק Parameter</button><div class="ok" id="ok2">הועתק ✓</div></div>
+
+<div class="card"><h2>3. מוסיפים למסך הבית</h2><ol>
 <li>לחיצה ארוכה על מסך הבית ← <b>+</b> ← Scriptable ← בוחרים גודל ← <b>הוסף ווידג'ט</b>.</li>
-<li>לחיצה ארוכה על הווידג'ט ← <b>עריכת ווידג'ט</b>: ב־Script בוחרים <b>הנשמה שלי</b>, וב־Parameter כותבים מה להציג (ראו למטה).</li>
-</ol></div>
-<button id="copy">העתק סקריפט</button><div id="ok">הועתק ✓ עכשיו להדביק ב־Scriptable</div>
-<a class="btn sec" href="https://apps.apple.com/app/scriptable/id1405459188">להורדת Scriptable</a>
-<div class="card"><b>מה לכתוב ב־Parameter</b><p class="muted" style="margin:4px 0 8px">אפשר לשלב כמה מילים, למשל <code>חיזוק שמנת</code> או <code>פסוק תהילים</code>. ריק = פסוק היום עם תמונה.</p>
-<table><tr><td>פסוק</td><td>פסוק מתחלף בכל יום</td></tr><tr><td>חיזוק</td><td>משפט חיזוק, מתחלף כל כמה שעות</td></tr><tr><td>פרשה</td><td>פרשת השבוע ותאריך השבת</td></tr>
-<tr><td>תהילים / חכמה / שניהם</td><td>מאיפה הפסוקים</td></tr><tr><td>תמונה / תכלת / מרווה / שמנת / ורוד / לילה / אפרסק</td><td>המראה</td></tr></table></div>
-<p class="muted">אפשר להוסיף כמה ווידג'טים, כל אחד עם Parameter אחר. לחיצה על הווידג'ט פותחת את האפליקציה.</p>
+<li>לחיצה ארוכה על הווידג'ט ← <b>עריכת ווידג'ט</b>.</li>
+<li>ב־<b>Script</b> בוחרים <b>הנשמה שלי</b>, וב־<b>Parameter</b> מדביקים את מה שהעתקתם.</li>
+</ol><p class="muted" style="margin:10px 0 0">רוצים עוד ווידג'ט? מעצבים שוב, מעתיקים Parameter חדש ומוסיפים עוד אחד. לחיצה על הווידג'ט פותחת את האפליקציה.</p></div>
 </main>
-<script>
+<script type="module">
+import { drawWidget, pickerRows, setBase, WBG, WFLOWERS } from "../js/widget-draw.js";
+setBase("../");
+const $ = (q) => document.querySelector(q);
+const TYPES = [["verse", "פסוק"], ["chizuk", "חיזוק"], ["parasha", "פרשה"]];
+const CONTENTS = [["both", "שניהם"], ["tehillim", "תהילים"], ["wisdom", "חכמה"]];
+const st = { type: "verse", content: "both", look: { bg: "cream", fl: "sprig_peony" } };
+let parashaName = "";
+fetch("https://www.sefaria.org/api/calendars?timezone=Asia/Jerusalem&diaspora=0").then((r) => r.json()).then((j) => {
+  const it = (j.calendar_items || []).find((i) => i.title && i.title.en === "Parashat Hashavua");
+  if (it) { parashaName = it.displayValue.he.replace(/^פרשת\s*/, ""); render(); } }).catch(() => {});
+const chips = (el, list, cur, key) => { el.innerHTML = list.map(([k, he]) => `<button data-${key}="${k}" class="${cur === k ? "on" : ""}">${he}</button>`).join(""); };
 let code = "";
-fetch("neshama.js", { cache: "no-store" }).then(r => r.text()).then(t => code = t);
-document.getElementById("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(code); }
-  catch (e) { const ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-  document.getElementById("ok").style.display = "block";
-};
+fetch("neshama.js", { cache: "no-store" }).then((r) => r.text()).then((t) => (code = t));
+async function render() {
+  chips($("#types"), TYPES, st.type, "t"); chips($("#contents"), CONTENTS, st.content, "c");
+  $("#contentRow").style.display = st.type === "verse" ? "" : "none";
+  $("#pick").innerHTML = pickerRows(st.look);
+  const words = [TYPES.find((t) => t[0] === st.type)[1], WBG.find((b) => b.k === st.look.bg).he, WFLOWERS.find((f) => f.k === st.look.fl).he];
+  if (st.type === "verse" && st.content !== "both") words.push(CONTENTS.find((c) => c[0] === st.content)[1]);
+  $("#param").textContent = words.join(" ");
+  const data = { widgetContent: st.content, parashaCache: { name: parashaName || "—" } };
+  const id = st.type, slot = Math.floor(new Date().getHours() / 4);
+  const wide = await drawWidget(id === "parasha" ? "parasha" : id, st.look, data, new Date(), slot, 2);
+  $("#pw").src = wide.toDataURL(); $("#pw").style.width = id === "parasha" ? "32%" : "62%";
+  // small size preview
+  if (id === "parasha") { $("#ps").style.display = "none"; } else { $("#ps").style.display = ""; $("#ps").src = (await drawSmall(id, data, slot)).toDataURL(); }
+}
+// the small (square) widget: draw the text kinds at square size
+async function drawSmall(id, data, slot) {
+  const { WIDGETS } = await import("../js/widget-draw.js");
+  const def = WIDGETS.find((w) => w.id === id), was = def.wide; def.wide = false;
+  try { return await drawWidget(id, st.look, data, new Date(), slot, 2); } finally { def.wide = was; }
+}
+document.body.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-t],[data-c],[data-bg],[data-fl]");
+  if (b) { const d = b.dataset; if (d.t) st.type = d.t; if (d.c) st.content = d.c; if (d.bg) st.look.bg = d.bg; if (d.fl) st.look.fl = d.fl; render(); return; }
+  const copy = async (text, ok) => { try { await navigator.clipboard.writeText(text); } catch (er) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    $(ok).style.display = "block"; setTimeout(() => ($(ok).style.display = "none"), 2500); };
+  if (e.target.closest("#copyScript")) copy(code, "#ok1");
+  if (e.target.closest("#copyParam")) copy($("#param").textContent, "#ok2");
+});
+render();
 </script></body></html>

@@ -1,9 +1,10 @@
-// הנשמה שלי · ווידג'ט לאייפון (לאפליקציית Scriptable)
+// הנשמה שלי · ווידג'ט לאייפון (לאפליקציית Scriptable) · רקע "נייר ופרח" כמו בטפט
 // מה הווידג'ט מציג נקבע בשדה Parameter (לחיצה ארוכה על הווידג'ט ← עריכת ווידג'ט). אפשר לכתוב כמה מילים:
-//   סוג:   פסוק / חיזוק / פרשה                        (ברירת מחדל: פסוק)
-//   מראה:  תמונה / תכלת / מרווה / שמנת / ורוד / לילה / אפרסק   (ברירת מחדל: תמונה)
-//   תוכן הפסוק: תהילים / חכמה / שניהם                  (ברירת מחדל: שניהם)
-// דוגמאות: "פסוק"   "חיזוק שמנת"   "פרשה לילה"   "פסוק תהילים ורוד"
+//   סוג:   פסוק / חיזוק / פרשה                          (ברירת מחדל: פסוק)
+//   נייר:  שמנת / ורדרד / מרווה / לבנדר                   (ברירת מחדל: שמנת)
+//   פרח:   אדמונית / שדה / ורד / אזוביון / גיפסנית / זית   (ברירת מחדל: אדמונית)
+//   תוכן הפסוק: תהילים / חכמה / שניהם                    (ברירת מחדל: שניהם)
+// דוגמאות: "פסוק"   "חיזוק ורדרד ורד"   "פרשה מרווה זית"
 const SITE = "https://haimam89.github.io/siddur-app/";
 
 const TEHILLIM = [
@@ -39,9 +40,12 @@ const CHIZUK = [
 const P = String(args.widgetParameter || "").toLowerCase().split(/[\s,]+/).filter(Boolean);
 const has = (...w) => w.some((x) => P.includes(x));
 const TYPE = has("חיזוק", "chizuk") ? "chizuk" : has("פרשה", "פרשת", "parasha") ? "parasha" : "verse";
-const LOOKS = { sky: ["#DCE7F4", "תכלת"], sage: ["#DCE8DA", "מרווה"], cream: ["#F3EBDC", "שמנת"], pink: ["#F7DDE4", "ורוד"], night: ["#1B2540", "לילה"], peach: ["#FBE2CB", "אפרסק"] };
-let LOOK = "photo";
-for (const [k, [, he]] of Object.entries(LOOKS)) if (has(k, he)) LOOK = k;
+const PAPERS = { cream: ["שמנת"], rose: ["ורדרד", "ורוד"], sage: ["מרווה"], lavender: ["לבנדר", "סגול"] };
+let PAPER = "cream";
+for (const [k, names] of Object.entries(PAPERS)) if (has(k, ...names)) PAPER = k;
+const FLOWERS = { sprig_peony: "אדמונית", sprig_wild: "שדה", sprig_rose: "ורד", sprig_lavender: "אזוביון", sprig_breath: "גיפסנית", sprig_olive: "זית" };
+let FLOWER = "sprig_peony";
+for (const [k, he] of Object.entries(FLOWERS)) if (has(he)) FLOWER = k;
 const CONTENT = has("תהילים", "tehillim") ? "tehillim" : has("חכמה", "wisdom") ? "wisdom" : "both";
 
 /* ---------- same daily choice as the app ---------- */
@@ -68,10 +72,10 @@ function heDate(d) {
 const fm = FileManager.local();
 const dir = fm.joinPath(fm.cacheDirectory(), "neshama");
 if (!fm.fileExists(dir)) fm.createDirectory(dir);
-async function photo(name) {
-  const p = fm.joinPath(dir, name + ".jpg");
+async function picture(path) {
+  const p = fm.joinPath(dir, path.replace(/\//g, "_"));
   if (fm.fileExists(p)) return fm.readImage(p);
-  try { const img = await new Request(SITE + "img/widgets/" + name + ".jpg").loadImage(); fm.writeImage(p, img); return img; } catch (e) { return null; }
+  try { const img = await new Request(SITE + path).loadImage(); fm.writeImage(p, img); return img; } catch (e) { return null; }
 }
 async function parasha() {
   const p = fm.joinPath(dir, "parasha.txt");
@@ -91,51 +95,42 @@ const small = fam === "small", large = fam === "large";
 const SIZE = small ? new Size(170, 170) : large ? new Size(364, 382) : new Size(364, 170);
 const w = new ListWidget();
 w.url = SITE;
-w.setPadding(14, 16, 14, 16);
-const dark = LOOK === "photo" || LOOK === "night";
-const ink = dark ? Color.white() : new Color("#24344F");
-const sub = dark ? new Color("#FFFFFF", 0.75) : new Color("#24344F", 0.6);
-const accent = dark ? new Color("#E9B45A") : new Color("#C9824A");
+const ink = new Color("#3A3A40"), sub = new Color("#3A3A40", 0.6), accent = new Color("#B97A45");
+const wide = SIZE.width > SIZE.height * 1.3;
+const FB = { size: wide ? 60 : 52, top: 8 }; // the flower, centered above the text (same as in the app)
 
-function darkBg() { const g = new LinearGradient(); g.colors = [new Color("#202C4C"), new Color("#121A2F")]; g.locations = [0, 1]; w.backgroundGradient = g; }
-function cover(img) {
-  const ctx = new DrawContext(); ctx.size = SIZE; ctx.opaque = true; ctx.respectScreenScale = true;
-  const s = Math.max(SIZE.width / img.size.width, SIZE.height / img.size.height), iw = img.size.width * s, ih = img.size.height * s;
-  ctx.drawImageInRect(img, new Rect((SIZE.width - iw) / 2, (SIZE.height - ih) / 2, iw, ih));
-  ctx.setFillColor(new Color("#0A0C19", 0.22)); ctx.fillRect(new Rect(0, 0, SIZE.width, SIZE.height));
-  return ctx.getImage();
-}
-if (LOOK === "photo" && TYPE !== "parasha") {
-  const img = await photo(TYPE === "chizuk" ? "lake_dawn" : "dusk_city");
-  if (img) w.backgroundImage = cover(img); else darkBg();
-} else if (dark) darkBg();
-else { const g = new LinearGradient(); g.colors = [new Color(LOOKS[LOOK][0]), Color.white()]; g.locations = [0, 1]; g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1); w.backgroundGradient = g; }
+// background: the crumpled paper + the flower, drawn as one picture
+const paper = await picture(`img/paper/${PAPER}.jpg`), flower = await picture(`img/sprigs/png/${FLOWER}.png`);
+const ctx = new DrawContext(); ctx.size = SIZE; ctx.opaque = true; ctx.respectScreenScale = true;
+ctx.setFillColor(new Color({ cream: "#F6EEDC", rose: "#F4E1E3", sage: "#EEF0DE", lavender: "#EEE8F0" }[PAPER])); ctx.fillRect(new Rect(0, 0, SIZE.width, SIZE.height));
+if (paper) { const s = Math.max(SIZE.width / paper.size.width, SIZE.height / paper.size.height), iw = paper.size.width * s, ih = paper.size.height * s;
+  ctx.drawImageInRect(paper, new Rect((SIZE.width - iw) / 2, (SIZE.height - ih) / 2, iw, ih)); }
+if (flower) ctx.drawImageInRect(flower, new Rect((SIZE.width - FB.size) / 2, FB.top, FB.size, FB.size));
+w.backgroundImage = ctx.getImage();
+w.setPadding(FB.top + FB.size + 2, wide ? 26 : 12, 10, wide ? 26 : 12);
 
 function line(t, font, color) {
   const s = w.addText(t); s.font = font; s.textColor = color; s.centerAlignText();
-  if (dark) { s.shadowColor = new Color("#000000", 0.4); s.shadowRadius = 3; }
   return s;
 }
 w.addSpacer();
 if (TYPE === "verse") {
   const [v, src] = verseFor(now);
-  const t = line(v, new Font("NewPeninimMT-Bold", small ? 18 : large ? 28 : 22), ink);
-  t.minimumScaleFactor = 0.6; t.lineLimit = small ? 5 : 4;
+  const t = line(v, new Font("NewPeninimMT-Bold", small ? 15 : large ? 26 : 18), ink);
+  t.minimumScaleFactor = 0.6; t.lineLimit = 3;
   w.addSpacer(6);
   line(src, Font.mediumSystemFont(small ? 10 : 11), sub);
 }
 if (TYPE === "chizuk") {
-  const t = line(chizukFor(now, Math.floor(now.getHours() / 4)), Font.mediumSystemFont(small ? 15 : large ? 22 : 18), ink);
+  const t = line(chizukFor(now, Math.floor(now.getHours() / 4)), Font.mediumSystemFont(small ? 13 : large ? 20 : 15.5), ink);
   t.minimumScaleFactor = 0.6;
 }
 if (TYPE === "parasha") {
   const name = await parasha();
   const sat = new Date(now); sat.setDate(now.getDate() + (6 - now.getDay()));
-  const sym = SFSymbol.named("scroll.fill");
-  if (sym) { const im = w.addImage(sym.image); im.tintColor = accent; im.imageSize = new Size(24, 24); im.centerAlignImage(); w.addSpacer(6); }
   line("פרשת השבוע", Font.mediumSystemFont(11), sub);
   w.addSpacer(2);
-  line(name, Font.boldSystemFont(small ? 24 : 30), accent);
+  line(name, new Font("NewPeninimMT-Bold", small ? 24 : 28), accent);
   w.addSpacer(2);
   line(heDate(sat), Font.mediumSystemFont(11), sub);
 }

@@ -215,3 +215,8 @@ export const WALL_VERSES = [
   { title: "בִּרְכַּת כֹּהֲנִים", text: "יְבָרֶכְךָ יְיָ וְיִשְׁמְרֶךָ. יָאֵר יְיָ פָּנָיו אֵלֶיךָ וִיחֻנֶּךָּ. יִשָּׂא יְיָ פָּנָיו אֵלֶיךָ וְיָשֵׂם לְךָ שָׁלוֹם." },
   { title: "שְׁמַע יִשְׂרָאֵל", text: "שְׁמַע יִשְׂרָאֵל יְיָ אֱלֹהֵינוּ יְיָ אֶחָד." },
 ];
+
+/* ---------- Wallpaper (טפט עם פסוק) + widgets: paper colors (img/paper/<key>.jpg), soft colors, flowers ---------- */
+export const WALL_PAPERS = [["שמנת", "#F6EEDC", "cream"], ["ורדרד", "#F4E1E3", "rose"], ["מרווה", "#EEF0DE", "sage"], ["לבנדר", "#EEE8F0", "lavender"]];
+export const WALL_SOFT = [["אפרסק", ["#FBE3D0", "#F6C9A9"]], ["שקיעה", ["#FCE6C9", "#E8B9C9"]], ["ים", ["#DDEBF2", "#B9D3E6"]], ["חול", ["#F5EBDD", "#E4D2B8"]]];
+export const SPRIGS = ["sprig_peony", "sprig_wild", "sprig_rose", "sprig_lavender", "sprig_breath", "sprig_olive"]; // hand-painted style sprigs (img/sprigs/png)
