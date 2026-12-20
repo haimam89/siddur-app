@@ -30,6 +30,8 @@ button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;bor
 .libitem.on{border-color:#E99A5F;background:#fff}.libitem .chk{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #E99A5F;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
 .libitem.on .chk{background:#E99A5F}.ltxt{display:flex;flex-direction:column;gap:2px}.lt{font-size:15px}.lt.serif{font-family:"Frank Ruhl Libre",serif;font-size:17px;font-weight:700}.ls{font-size:12px;color:rgba(36,52,79,.6)}
 .libadd{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.libadd input{border:1.5px solid #EADFD2;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+.todaybar{display:flex;align-items:center;gap:10px;border:2px solid #E99A5F;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}.todaybar span{flex:1}.todaybar small{color:rgba(36,52,79,.6)}
+.todaybar button,.ltoday{all:unset;cursor:pointer;flex:none;font-size:13px;font-weight:700;padding:6px 10px;border-radius:12px;background:#FBE6D5;color:#B9683A}.ltoday.on{background:#E99A5F;color:#fff}
 #param{font-size:17px;font-weight:700;word-break:break-word;text-align:center;background:#F6EEE4;border-radius:14px;padding:12px;margin:8px 0 10px;letter-spacing:.3px}
 </style></head><body><main>
 <a href="../" style="color:#C9824A;text-decoration:none;font-size:15px">→ חזרה לאפליקציה</a>
@@ -65,7 +67,7 @@ setBase("../");
 const $ = (q) => document.querySelector(q);
 const TYPES = [["verse", "פסוק"], ["chizuk", "חיזוק"], ["parasha", "פרשה"]];
 const CONTENTS = [["both", "שניהם"], ["tehillim", "תהילים"], ["wisdom", "חכמה"]];
-const st = { type: "verse", content: "both", look: { bg: "cream", fl: "sprig_peony" }, mine: { verse: [], chizuk: [] }, mode: { verse: "auto", chizuk: "auto" }, cat: "all", custom: JSON.parse(localStorage.getItem("neshama_ios_custom") || "[]") };
+const st = { type: "verse", content: "both", look: { bg: "cream", fl: "sprig_peony" }, mine: { verse: [], chizuk: [] }, today: { verse: null, chizuk: null }, mode: { verse: "auto", chizuk: "auto" }, cat: "all", custom: JSON.parse(localStorage.getItem("neshama_ios_custom") || "[]") };
 const clean = (x) => x.replace(/[|;~]/g, " ").replace(/\s+/g, " ").trim();
 const esc = (x) => x.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let libItems = [];
@@ -75,13 +77,14 @@ function drawLib() {
   if (t === "parasha") return;
   const sel = st.mine[t], mode = st.mode[t];
   $("#modes").innerHTML = [["auto", "מתחלף אוטומטית"], ["mine", "רק מה שבחרתי" + (sel.length ? ` (${sel.length})` : "")]].map(([k, he]) => `<button data-mode="${k}" class="${mode === k ? "on" : ""}">${he}</button>`).join("");
-  if (mode === "auto") { $("#libWrap").innerHTML = ""; return; }
   libItems = libraryItems(st.custom).filter((it) => st.cat === "all" || it.cat === st.cat);
-  const on = (it) => sel.some((x) => x[0] === it.t);
-  $("#libWrap").innerHTML = `<p class="muted" style="font-size:13.5px;margin:0 2px 8px">${sel.length === 0 ? "בחרו מהרשימה: משפט אחד יוצג תמיד, כמה משפטים יתחלפו ביניהם." : sel.length === 1 ? "הווידג'ט יציג תמיד את המשפט הזה." : `הווידג'ט יתחלף בין ${sel.length} המשפטים.`}</p>
+  const auto = mode === "auto", tp = st.today[t];
+  const on = (it) => (auto ? tp && tp[0] === it.t : sel.some((x) => x[0] === it.t)), isToday = (it) => tp && tp[0] === it.t;
+  $("#libWrap").innerHTML = `<p class="muted" style="font-size:13.5px;margin:0 2px 8px">${auto ? "מתחלף לבד כל יום. לחיצה על משפט מציגה אותו רק היום, ומחר הוא חוזר להתחלף לבד." : (sel.length === 0 ? "בחרו מהרשימה: משפט אחד יוצג תמיד, כמה משפטים יתחלפו ביניהם." : sel.length === 1 ? "הווידג'ט יציג תמיד את המשפט הזה." : `הווידג'ט יתחלף בין ${sel.length} המשפטים.`) + " «היום» = רק להיום."}</p>
+    ${tp ? `<div class="todaybar"><span>היום בווידג'ט: <b>${esc(tp[0])}</b><br><small>מחר ${auto ? "שוב אוטומטי" : "חוזר לבחירה שלך"}. אחרי שינוי מעתיקים שוב את ה־Parameter.</small></span><button data-cleartoday>ביטול</button></div>` : ""}
     <div class="chips">${LIB_CATS.map(([k, he]) => `<button data-cat="${k}" class="${st.cat === k ? "on" : ""}">${he}</button>`).join("")}</div>
     ${st.cat === "all" || st.cat === "mine" ? `<div class="libadd"><input id="nt" placeholder="+ משפט משלך"><input id="ns" placeholder="מקור (לא חובה)"><button id="addMine" style="padding:10px;font-size:15px">הוספה</button></div>` : ""}
-    <div class="lib">${libItems.map((it, i) => `<div class="libitem ${on(it) ? "on" : ""}" data-i="${i}"><span class="chk">${on(it) ? "✓" : ""}</span><span class="ltxt"><span class="lt ${it.cat === "tehillim" || it.cat === "wisdom" ? "serif" : ""}">${esc(it.t)}</span>${it.s ? `<span class="ls">${esc(it.s)}</span>` : ""}</span></div>`).join("")}</div>`;
+    <div class="lib">${libItems.map((it, i) => `<div class="libitem ${on(it) ? "on" : ""}" data-i="${i}"><span class="chk">${on(it) ? "✓" : ""}</span><span class="ltxt"><span class="lt ${it.cat === "tehillim" || it.cat === "wisdom" ? "serif" : ""}">${esc(it.t)}</span>${it.s ? `<span class="ls">${esc(it.s)}</span>` : ""}</span>${auto ? "" : `<button class="ltoday ${isToday(it) ? "on" : ""}" data-today="${i}">היום</button>`}</div>`).join("")}</div>`;
 }
 let parashaName = "";
 fetch("https://www.sefaria.org/api/calendars?timezone=Asia/Jerusalem&diaspora=0").then((r) => r.json()).then((j) => {
@@ -97,8 +100,12 @@ async function render() {
   const words = [TYPES.find((t) => t[0] === st.type)[1], WBG.find((b) => b.k === st.look.bg).he, WFLOWERS.find((f) => f.k === st.look.fl).he];
   if (st.type === "verse" && st.content !== "both") words.push(CONTENTS.find((c) => c[0] === st.content)[1]);
   const chosen = st.type !== "parasha" && st.mode[st.type] === "mine" ? st.mine[st.type] : [];
-  $("#param").textContent = words.join(" ") + (chosen.length ? " | " + chosen.map(([t, s]) => (s ? `${t} ~ ${s}` : t)).join(" ; ") : "");
-  const data = { widgetContent: st.content, parashaCache: { name: parashaName || "—" }, widgetTexts: { [st.type]: chosen.map(([t, s]) => ({ t, s })) } };
+  const tday = st.type !== "parasha" ? st.today[st.type] : null, dk = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  let param = words.join(" ");
+  if (chosen.length || tday) param += " | " + chosen.map(([t, s]) => (s ? `${t} ~ ${s}` : t)).join(" ; ");
+  if (tday) param += ` | ${dk(new Date())} = ${tday[0]}${tday[1] ? " ~ " + tday[1] : ""}`;
+  $("#param").textContent = param;
+  const data = { widgetContent: st.content, parashaCache: { name: parashaName || "—" }, widgetTexts: { [st.type]: chosen.map(([t, s]) => ({ t, s })) }, widgetToday: tday ? { [st.type]: { date: (await import("../js/util.js")).dayKey(), t: tday[0], s: tday[1] } } : {} };
   const id = st.type, slot = Math.floor(new Date().getHours() / 4);
   const wide = await drawWidget(id === "parasha" ? "parasha" : id, st.look, data, new Date(), slot, 2);
   $("#pw").src = wide.toDataURL(); $("#pw").style.width = id === "parasha" ? "32%" : "62%";
@@ -116,8 +123,12 @@ document.body.addEventListener("click", async (e) => {
   const ct = e.target.closest("[data-cat]"); if (ct) { st.cat = ct.dataset.cat; return render(); }
   if (e.target.closest("#addMine")) { const t = clean($("#nt").value), s = clean($("#ns").value); if (!t) return;
     st.custom = [{ t, s }, ...st.custom.filter((x) => x.t !== t)]; localStorage.setItem("neshama_ios_custom", JSON.stringify(st.custom));
-    st.mine[st.type] = [...st.mine[st.type].filter((x) => x[0] !== t), [t, s]]; return render(); }
+    if (st.mode[st.type] === "auto") st.today[st.type] = [t, s]; else st.mine[st.type] = [...st.mine[st.type].filter((x) => x[0] !== t), [t, s]]; return render(); }
+  if (e.target.closest("[data-cleartoday]")) { st.today[st.type] = null; return render(); }
+  const td = e.target.closest("[data-today]");
+  if (td) { const it = libItems[+td.dataset.today], cur = st.today[st.type]; st.today[st.type] = cur && cur[0] === it.t ? null : [it.t, it.s]; return render(); }
   const li = e.target.closest("[data-i]");
+  if (li && st.mode[st.type] === "auto") { const it = libItems[+li.dataset.i], cur = st.today[st.type]; st.today[st.type] = cur && cur[0] === it.t ? null : [it.t, it.s]; return render(); }
   if (li) { const it = libItems[+li.dataset.i], sel = st.mine[st.type];
     st.mine[st.type] = sel.some((x) => x[0] === it.t) ? sel.filter((x) => x[0] !== it.t) : [...sel, [it.t, it.s]]; return render(); }
   const b = e.target.closest("[data-t],[data-c],[data-bg],[data-fl]");

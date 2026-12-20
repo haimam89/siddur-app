@@ -52,31 +52,36 @@ export function openWidgetGallery() {
 
 /* ---------- the library: choose what the verse / encouragement widget shows ---------- */
 const chosen = (id) => (S.widgetTexts || {})[id] || [];
+const todayPick = (id) => { const p = (S.widgetToday || {})[id]; return p && p.date === dayKey() ? p : null; };
 function contentLabel(id) {
   const n = chosen(id).length;
+  if (todayPick(id)) return `תוכן: היום בחרת בעצמך, מחר ${n ? "חוזר לבחירה שלך" : "שוב אוטומטי"}`;
   return n === 0 ? "תוכן: מתחלף אוטומטית" : n === 1 ? "תוכן: משפט קבוע שבחרת" : `תוכן: ${n} משפטים שבחרת, מתחלפים`;
 }
 const clean = (x) => x.replace(/[|;~]/g, " ").replace(/\s+/g, " ").trim(); // keeps it safe for the iPhone parameter too
 export function openTextLibrary(id, after) {
   const wd = WIDGETS.find((w) => w.id === id);
-  let cat = "all", adding = false;
+  let cat = "all", adding = false, mineMode = chosen(id).length > 0; // "רק מה שבחרתי" is on even before anything is picked
+  const setToday = (it) => { S.widgetToday = { ...(S.widgetToday || {}), [id]: it ? { date: dayKey(), t: it.t, s: it.s || "" } : null }; save(); after && after(); syncWidgets(); };
   const setChosen = (list) => { S.widgetTexts = { ...(S.widgetTexts || {}), [id]: list }; save(); after && after(); syncWidgets(); };
   push((el) => {
     function draw() {
-      const sel = chosen(id), on = (it) => sel.some((x) => x.t === it.t);
+      const sel = chosen(id), on = (it) => sel.some((x) => x.t === it.t), tp = todayPick(id), isToday = (it) => tp && tp.t === it.t;
       const items = libraryItems(S.customTexts || []).filter((it) => cat === "all" || it.cat === cat);
       el._items = items;
       el.innerHTML = `<div class="topbar blur"><button class="ib" data-b>${icon("chevron_right")}</button><div class="t">${wd.title} · ספרייה</div></div>
         <div class="pad" style="padding-bottom:40px">
-          <div class="seg2"><button data-mode="auto" class="${sel.length ? "" : "on"}">מתחלף אוטומטית</button><button data-mode="mine" class="${sel.length ? "on" : ""}">רק מה שבחרתי${sel.length ? ` (${sel.length})` : ""}</button></div>
-          <p class="muted libnote">${sel.length === 0 ? "הווידג'ט בוחר לבד משפט חדש כל יום. כדי לשלוט בו, בחרו מהרשימה: משפט אחד יוצג תמיד, כמה משפטים יתחלפו ביניהם." : sel.length === 1 ? "הווידג'ט יציג תמיד את המשפט שבחרתם. בחרו עוד כדי שיתחלפו." : `הווידג'ט יתחלף ${id === "chizuk" ? "במהלך היום" : "כל יום"} בין ${sel.length} המשפטים שבחרתם.`}</p>
+          <div class="seg2"><button data-mode="auto" class="${mineMode ? "" : "on"}">מתחלף אוטומטית</button><button data-mode="mine" class="${mineMode ? "on" : ""}">רק מה שבחרתי${sel.length ? ` (${sel.length})` : ""}</button></div>
+          <p class="muted libnote">${!mineMode ? "הווידג'ט בוחר לבד משפט חדש כל יום. לחיצה על משפט מציגה אותו רק היום, ומחר הוא חוזר להתחלף לבד." : (sel.length === 0 ? "בחרו מהרשימה: משפט אחד יוצג תמיד, כמה משפטים יתחלפו ביניהם." : sel.length === 1 ? "הווידג'ט יציג תמיד את המשפט שבחרתם. בחרו עוד כדי שיתחלפו." : `הווידג'ט יתחלף ${id === "chizuk" ? "במהלך היום" : "כל יום"} בין ${sel.length} המשפטים שבחרתם.`) + " הכפתור «היום» מציג משפט רק להיום."}</p>
+          ${tp ? `<div class="todaybar">${icon("today")}<span class="tb"><span class="muted">היום בווידג'ט:</span><b>${esc(tp.t)}</b><span class="muted">מחר ${sel.length ? "חוזר לבחירה שלך" : "חוזר להתחלף אוטומטית"}</span></span><button data-cleartoday>ביטול</button></div>` : ""}
           <div class="chips libcats">${LIB_CATS.map(([k, he]) => `<button data-cat="${k}" class="${cat === k ? "on" : ""}">${he}</button>`).join("")}</div>
           ${cat === "all" || cat === "mine" ? (adding
-            ? `<div class="card libadd"><textarea id="nt" rows="3" placeholder="המשפט או הפסוק שלך"></textarea><input id="ns" placeholder="מקור (לא חובה), למשל תהלים כ״ג"><div class="row" style="gap:8px"><button class="btn" id="save">הוספה ובחירה</button><button class="btn outline" id="cancel">ביטול</button></div></div>`
+            ? `<div class="card libadd"><textarea id="nt" rows="3" placeholder="המשפט או הפסוק שלך"></textarea><input id="ns" placeholder="מקור (לא חובה), למשל תהלים כ״ג"><div class="row" style="gap:8px"><button class="btn" id="save">${mineMode ? "הוספה לבחירה שלי" : "הוספה והצגה היום"}</button><button class="btn outline" id="cancel">ביטול</button></div></div>`
             : `<button class="li-card libnew" data-new>${icon("add")}<span class="lbl">משפט משלך</span></button>`) : ""}
-          <div class="lib">${items.length ? items.map((it, i) => `<div class="libitem ${on(it) ? "on" : ""}" data-i="${i}">
-              <span class="lchk">${icon(on(it) ? "check_circle" : "radio_button_unchecked")}</span>
+          <div class="lib">${items.length ? items.map((it, i) => `<div class="libitem ${mineMode ? (on(it) ? "on" : "") : (isToday(it) ? "on" : "")}" data-i="${i}">
+              <span class="lchk">${mineMode ? icon(on(it) ? "check_circle" : "radio_button_unchecked") : icon(isToday(it) ? "check_circle" : "radio_button_unchecked")}</span>
               <span class="ltxt"><span class="lt ${it.cat === "tehillim" || it.cat === "wisdom" ? "serif" : ""}">${esc(it.t)}</span>${it.s ? `<span class="ls">${esc(it.s)}</span>` : ""}</span>
+              ${mineMode ? `<button class="ltoday ${isToday(it) ? "on" : ""}" data-today="${i}">היום</button>` : ""}
               ${it.cat === "mine" ? `<button class="ib ldel" data-del="${i}" aria-label="מחיקה">${icon("delete")}</button>` : ""}</div>`).join("") : `<p class="muted center" style="margin-top:20px">עוד אין כאן משפטים</p>`}</div>
         </div>`;
       if (adding) setTimeout(() => $("#nt", el)?.focus(), 50);
@@ -84,7 +89,7 @@ export function openTextLibrary(id, after) {
     el.onclick = (e) => {
       if (e.target.closest("[data-b]")) return back();
       const m = e.target.closest("[data-mode]");
-      if (m) { if (m.dataset.mode === "auto") setChosen([]); else if (!chosen(id).length) toast("בחרו משפטים מהרשימה למטה"); return draw(); }
+      if (m) { mineMode = m.dataset.mode === "mine"; if (!mineMode) setChosen([]); return draw(); }
       const c = e.target.closest("[data-cat]"); if (c) { cat = c.dataset.cat; adding = false; return draw(); }
       if (e.target.closest("[data-new]")) { adding = true; return draw(); }
       if (e.target.closest("#cancel")) { adding = false; return draw(); }
@@ -92,15 +97,20 @@ export function openTextLibrary(id, after) {
         const t = clean($("#nt", el).value), s = clean($("#ns", el).value);
         if (!t) return toast("כתבו משפט");
         S.customTexts = [{ t, s }, ...(S.customTexts || []).filter((x) => x.t !== t)];
-        setChosen([...chosen(id).filter((x) => x.t !== t), { t, s }]);
+        if (mineMode) setChosen([...chosen(id).filter((x) => x.t !== t), { t, s }]); else setToday({ t, s });
         adding = false; return draw();
       }
       const del = e.target.closest("[data-del]");
       if (del) { const it = el._items[+del.dataset.del];
         S.customTexts = (S.customTexts || []).filter((x) => x.t !== it.t);
         for (const k of Object.keys(S.widgetTexts || {})) S.widgetTexts[k] = S.widgetTexts[k].filter((x) => x.t !== it.t);
+        for (const k of Object.keys(S.widgetToday || {})) if (S.widgetToday[k] && S.widgetToday[k].t === it.t) S.widgetToday[k] = null;
         save(); after && after(); syncWidgets(); return draw(); }
+      if (e.target.closest("[data-cleartoday]")) { setToday(null); return draw(); }
+      const td = e.target.closest("[data-today]");
+      if (td) { const it = el._items[+td.dataset.today]; setToday(todayPick(id) && todayPick(id).t === it.t ? null : it); return draw(); }
       const row = e.target.closest("[data-i]");
+      if (row && !mineMode) { const it = el._items[+row.dataset.i]; setToday(todayPick(id) && todayPick(id).t === it.t ? null : it); return draw(); }
       if (row) { const it = el._items[+row.dataset.i], sel = chosen(id);
         setChosen(sel.some((x) => x.t === it.t) ? sel.filter((x) => x.t !== it.t) : [...sel, { t: it.t, s: it.s }]); return draw(); }
     };

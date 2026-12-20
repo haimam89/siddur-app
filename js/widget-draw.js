@@ -52,6 +52,8 @@ export function libraryItems(custom = []) {
 // what a text widget shows: your chosen sentences (one = always that one, several = a different one each day),
 // otherwise the automatic daily choice
 export function textFor(id, d, slot, st) {
+  const today = (st.widgetToday || {})[id];
+  if (today && today.date === dayKey(d)) return [today.t, today.s || ""]; // chosen for this day only
   const mine = (st.widgetTexts || {})[id] || [];
   if (mine.length) { const it = mine[(dayNum(d) + (id === "chizuk" ? slot : 0)) % mine.length]; return [it.t, it.s || ""]; }
   return id === "chizuk" ? [chizukFor(d, slot), ""] : verseFor(d, st.widgetContent);

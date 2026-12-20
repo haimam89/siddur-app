@@ -38,9 +38,14 @@ const CHIZUK = [
 
 /* ---------- settings from the widget parameter ---------- */
 const RAW = String(args.widgetParameter || "");
-const SETTINGS = RAW.split("|")[0], CHOSEN_PART = RAW.split("|").slice(1).join(" ");
+const SEGS = RAW.split("|"), SETTINGS = SEGS[0], CHOSEN_PART = SEGS[1] || "", TODAY_PART = SEGS[2] || "";
 const P = SETTINGS.toLowerCase().split(/[\s,]+/).filter(Boolean);
 // your chosen sentences (from the library on the setup page): "text ~ source ; text ~ source"
+// a sentence picked for one day only: "2026-12-20 = text ~ source"
+const localKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+let TODAY = null;
+{ const m = TODAY_PART.match(/^\s*(\d{4}-\d{2}-\d{2})\s*=\s*(.+)$/);
+  if (m && m[1] === localKey(new Date())) { const [t, s = ""] = m[2].split("~").map((y) => y.trim()); TODAY = [t, s]; } }
 const CHOSEN = CHOSEN_PART.split(";").map((x) => x.trim()).filter(Boolean).map((x) => { const [t, s = ""] = x.split("~").map((y) => y.trim()); return [t, s]; });
 const has = (...w) => w.some((x) => P.includes(x));
 const TYPE = has("חיזוק", "chizuk") ? "chizuk" : has("פרשה", "פרשת", "parasha") ? "parasha" : "verse";
@@ -119,7 +124,7 @@ function line(t, font, color) {
 }
 w.addSpacer();
 if (TYPE === "verse") {
-  const [v, src] = CHOSEN.length ? CHOSEN[dayNum(now) % CHOSEN.length] : verseFor(now);
+  const [v, src] = TODAY || (CHOSEN.length ? CHOSEN[dayNum(now) % CHOSEN.length] : verseFor(now));
   const t = line(v, new Font("NewPeninimMT-Bold", small ? 15 : large ? 26 : 18), ink);
   t.minimumScaleFactor = 0.6; t.lineLimit = 3;
   w.addSpacer(6);
@@ -127,7 +132,7 @@ if (TYPE === "verse") {
 }
 if (TYPE === "chizuk") {
   const slot = Math.floor(now.getHours() / 4);
-  const [ct, cs] = CHOSEN.length ? CHOSEN[(dayNum(now) + slot) % CHOSEN.length] : [chizukFor(now, slot), ""];
+  const [ct, cs] = TODAY || (CHOSEN.length ? CHOSEN[(dayNum(now) + slot) % CHOSEN.length] : [chizukFor(now, slot), ""]);
   const t = line(ct, Font.mediumSystemFont(small ? 13 : large ? 20 : 15.5), ink);
   t.minimumScaleFactor = 0.6; t.lineLimit = 3;
   if (cs) { w.addSpacer(5); line(cs, Font.mediumSystemFont(small ? 10 : 11), sub); }
