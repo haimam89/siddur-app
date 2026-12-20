@@ -11,7 +11,7 @@ export function openReader({ title, load, doneId, compass = false, toc = false, 
   const build = (el) => {
     el.innerHTML = `${root ? "" : `<div class="topbar blur"><button class="ib" data-r="back">${icon("chevron_right")}</button><div class="t">${esc(title)}</div>
         ${toc ? `<button class="ib" data-r="toc">${icon("format_list_bulleted")}</button>` : ""}${compass ? `<button class="ib orange" data-r="compass">${icon("explore", "o")}</button>` : ""}</div>`}
-      <div class="reader" style="--fs:${S.fontScale}"><div class="loading">טוען...</div></div>
+      <div class="reader ${S.layout === "flow" ? "flow" : ""}" style="--fs:${S.fontScale}"><div class="loading">טוען...</div></div>
       <div class="fab-row ${root ? "above-nav" : ""}"><button class="fab ai" data-r="ai">${icon("auto_awesome")}</button><button class="fab" data-r="share">${icon("share", "o")}</button>
         <button class="fab" data-r="hl"><span class="rainbow"></span></button><button class="fab" data-r="font">Aa</button></div>`;
     const R = $(".reader", el);
@@ -73,15 +73,18 @@ function toggleHL(ref, i, on, text, title) {
   if (on) S.highlights.unshift({ ref, i, text: text.slice(0, 220), title, t: Date.now() });
   save();
 }
-function fontSheet(R) {
-  sheet(`<h3>גודל טקסט</h3><div class="row" style="justify-content:center;gap:18px;margin:16px 0 8px">
+function fontSheet(R, after) {
+  const pt = () => `${Math.round(22 * (S.fontScale || 1))}pt`;
+  sheet(`<h3>גודל גופן לקריאה</h3><div class="row" style="justify-content:center;gap:18px;margin:16px 0 8px">
     <button class="fab" data-f="-1" style="width:56px;height:56px">${icon("text_decrease")}</button>
-    <span class="num" id="fsv" style="font-size:20px;width:60px;text-align:center">${Math.round(S.fontScale * 100)}%</span>
-    <button class="fab" data-f="1" style="width:56px;height:56px">${icon("text_increase")}</button></div>`, (sh) => {
+    <span class="num" id="fsv" style="font-size:20px;width:70px;text-align:center">${pt()}</span>
+    <button class="fab" data-f="1" style="width:56px;height:56px">${icon("text_increase")}</button></div>
+    <p class="center" style="font-family:var(--serif);font-size:calc(19.5px * var(--fs, 1));color:var(--ink);margin:10px 0 4px" id="fsp">בָּרוּךְ אַתָּה יְהֹוָה</p>`, (sh) => {
+    sh.style.setProperty("--fs", S.fontScale || 1);
     sh.onclick = (e) => {
       const b = e.target.closest("[data-f]"); if (!b) return;
-      S.fontScale = Math.max(.7, Math.min(1.8, Math.round((S.fontScale + (+b.dataset.f) * .1) * 10) / 10)); save();
-      R.style.setProperty("--fs", S.fontScale); $("#fsv", sh).textContent = Math.round(S.fontScale * 100) + "%";
+      S.fontScale = Math.max(.7, Math.min(1.8, Math.round(((S.fontScale || 1) + (+b.dataset.f) * .1) * 10) / 10)); save();
+      R.style.setProperty("--fs", S.fontScale); sh.style.setProperty("--fs", S.fontScale); $("#fsv", sh).textContent = pt(); after && after();
     };
   });
 }
@@ -198,7 +201,7 @@ export async function openSiddurPath(path, { doneId, he, skip = [], list = false
   if (list && node.nodes) {
     return push((el) => {
       el.innerHTML = `<div class="topbar"><button class="ib" data-b>${icon("chevron_right")}</button><div class="t">${esc(title)}</div></div>
-        <div class="pad" style="padding-top:14px;padding-bottom:30px">${node.nodes.map((n, i) => `<button class="li-card" data-i="${i}"><span class="sq-icon" style="width:34px;height:34px;background:#FBE6D5;color:var(--orange-ink)">${icon("menu_book")}</span>
+        <div class="pad" style="padding-top:14px;padding-bottom:30px">${node.nodes.map((n, i) => `<button class="li-card" data-i="${i}"><span class="sq-icon" style="width:34px;height:34px;background:var(--orange-soft);color:var(--orange-ink)">${icon("menu_book")}</span>
           <span class="lbl">${esc(n.heTitle)}</span>${icon("chevron_left", "chev")}</button>`).join("")}</div>`;
       $("[data-b]", el).onclick = back;
       el.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) openSiddurPath(`${path} > ${node.nodes[+b.dataset.i].title.trim()}`); };
@@ -234,7 +237,7 @@ function siddurTab(el) {
   const SID_ICON_BG = (g) => `background:${g.tint};color:${g.ink}`;
   el.innerHTML = `<div class="pad" style="padding-top:22px;padding-bottom:30px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 4px 18px"><h1 class="h-page" style="margin:0">סידור</h1>
-      <button data-a="nusach" style="display:flex;align-items:center;gap:2px;padding:6px 10px 6px 12px;border-radius:16px;background:rgba(255,255,255,.7);color:var(--navy);font-size:14px;font-weight:600">נוסח ${NUSACHIM[key].name}<span class="ms" style="font-size:20px">expand_more</span></button></div>
+      <button data-a="nusach" style="display:flex;align-items:center;gap:2px;padding:6px 10px 6px 12px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);color:var(--navy);font-size:14px;font-weight:600">נוסח ${NUSACHIM[key].name}<span class="ms" style="font-size:20px">expand_more</span></button></div>
     <button class="li-card" data-a="brachot" style="min-height:76px;padding:0 12px 0 15px"><span class="sq-icon" style="width:52px;height:52px;border-radius:13px;background:#FCE7CE;position:relative;overflow:hidden">
       <img src="img/fluent/red_apple.png" style="position:absolute;width:24px;top:6px;right:5px"><img src="img/fluent/grapes.png" style="position:absolute;width:24px;bottom:4px;left:5px"><img src="img/fluent/tangerine.png" style="position:absolute;width:20px;bottom:6px;right:8px"></span>
       <span class="lbl"><b style="display:block;font-size:17px;color:var(--navy)">מה מברכים?</b><span class="muted" style="font-size:14px">מדריך פשוט לברכות על אוכל</span></span>${icon("chevron_left", "chev")}</button>
@@ -260,7 +263,7 @@ function tehillimTab(el) {
     <button class="li-card" data-a="age" style="min-height:86px"><span class="lbl"><span class="muted" style="font-size:14px">הפרק שלך לפי הגיל</span><b style="display:block;font-size:20px;color:var(--navy);margin-top:4px">פרק ${heNum(age)}</b></span>${icon("chevron_left", "chev")}</button>
     <button class="li-card" data-a="name" style="min-height:86px"><span class="lbl"><span class="muted" style="font-size:14px">הפרק שלך לפי השם</span><b style="display:block;font-size:17px;color:var(--navy);margin-top:4px">${esc(S.name || "הוסף שם")}</b></span><span data-a="edit-name" style="color:var(--orange-ink);padding:8px">${icon("edit", "o")}</span></button>
     <button class="li-card" data-a="hl" style="min-height:70px"><span class="lbl" style="font-size:18px;font-weight:700;color:var(--navy)">ההדגשות שלך</span>${icon("chevron_left", "chev")}</button>
-    <button class="li-card" data-a="wall" style="min-height:70px"><span class="sq-icon" style="width:34px;height:34px;background:#FBE6D5;color:var(--orange-ink)">${icon("wallpaper")}</span><span class="lbl" style="font-weight:600">טפט עם פסוק</span>${icon("chevron_left", "chev")}</button>
+    <button class="li-card" data-a="wall" style="min-height:70px"><span class="sq-icon" style="width:34px;height:34px;background:var(--orange-soft);color:var(--orange-ink)">${icon("wallpaper")}</span><span class="lbl" style="font-weight:600">טפט עם פסוק</span>${icon("chevron_left", "chev")}</button>
     <h2 class="h-sec" style="margin:22px 4px 12px;font-size:18px">כל הפרקים</h2>
     <div class="grid6">${Array.from({ length: 150 }, (_, i) => `<button data-p="${i + 1}">${heNum(i + 1)}</button>`).join("")}</div></div>`;
   el.onclick = (e) => {
@@ -317,7 +320,7 @@ function nextChapter(p) {
 }
 function tanakhPicker(onPick) {
   sheet(`<h3>בחירת ספר</h3>${TANAKH.map(([sec, books]) => `<div class="h-sec" style="margin:16px 4px 8px">${sec}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">${books.map((b) => `<button class="chip" style="flex:none;padding:0 14px;height:38px;--c:#E08A4C;border-width:1.5px" data-b="${b[0]}">${b[1]}</button>`).join("")}</div>`).join("")}`, (sh, close) => {
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${books.map((b) => `<button class="chip" style="flex:none;padding:0 14px;height:38px;--c:var(--orange-ink);border-width:1.5px" data-b="${b[0]}">${b[1]}</button>`).join("")}</div>`).join("")}`, (sh, close) => {
     sh.onclick = (e) => {
       const b = e.target.closest("[data-b]"), c = e.target.closest("[data-c]");
       if (b) {
@@ -386,7 +389,7 @@ function chatTab(el, firstQ) {
       <div class="muted" style="font-size:14.5px;margin:0 4px 18px">עוזר AI, לא רב. לשאלות הלכתיות פנו לרב</div>
       ${S.chat.length ? `<div id="msgs" style="display:flex;flex-direction:column">${renderMsgs()}</div>` :
       `<div class="bgrid" style="margin-top:4px">${CHAT_SUGGESTIONS.map((s) => `<button class="card" data-q="${esc(s.text)}" style="min-height:72px;display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:right;font-size:14px;font-weight:500;color:var(--ink);line-height:1.4">
-        <span class="sq-icon" style="width:28px;height:28px;border-radius:50%;background:#FBE6D5;color:var(--orange-ink)"><span class="ms" style="font-size:16px">${s.icon}</span></span><span>${esc(s.text)}</span></button>`).join("")}</div>`}
+        <span class="sq-icon" style="width:28px;height:28px;border-radius:50%;background:var(--orange-soft);color:var(--orange-ink)"><span class="ms" style="font-size:16px">${s.icon}</span></span><span>${esc(s.text)}</span></button>`).join("")}</div>`}
     </div>
     <div style="position:fixed;z-index:6;left:15px;right:15px;bottom:calc(var(--nav-h) + 12px + var(--safe-b))">
       <form id="f" class="search" style="height:50px;border-radius:25px;padding:0 18px 0 7px;background:rgba(255,255,255,.95)">
@@ -442,36 +445,84 @@ function keySheet(then) {
 export function openAsk(q) { setTab("chat"); setTimeout(() => { const el = $(".screen.tabbed"); chatTab(el, q); }, 30); }
 
 /* ====================== SETTINGS ====================== */
+export const APP_VERSION = "1.1.0";
+const THEMES = [["shachar", "שחר", "#FFF7EF", "#E99A5F", "#4B5B78"], ["layla", "לילה", "#1A2236", "#E9B45A", "#C9CEDA"],
+  ["pricha", "פריחה", "#FDEEF2", "#D95F88", "#9C8E95"], ["klaf", "קלף", "#F1E4CF", "#AF763E", "#8B6B4E"]];
+const LAYOUTS = [["lines", "שורה לכל פסוק"], ["flow", "רציף"]];
+const WIDGET_CONTENT = [["tehillim", "תהילים"], ["wisdom", "דברי חוכמה"], ["both", "תהילים ודברי חוכמה"]];
+
+// small menu that opens next to the tapped value (like Android's dropdowns)
+function popMenu(anchor, items, cur, pick) {
+  $$(".popmenu-back").forEach((x) => x.remove());
+  const back = document.createElement("div"); back.className = "popmenu-back";
+  const r = anchor.getBoundingClientRect();
+  back.innerHTML = `<div class="popmenu" style="left:${Math.max(8, r.left)}px;top:${r.bottom + 4}px">${items.map(([v, t]) => `<button data-v="${v}" class="${v === cur ? "on" : ""}">${esc(t)}</button>`).join("")}</div>`;
+  document.body.appendChild(back);
+  const m = $(".popmenu", back), mr = m.getBoundingClientRect();
+  if (mr.bottom > innerHeight - 10) m.style.top = `${r.top - mr.height - 4}px`;
+  back.onclick = (e) => { const b = e.target.closest("[data-v]"); back.remove(); if (b) pick(b.dataset.v); };
+}
+
 export function openSettings() {
   push((el) => {
+    const row = (a, ic, label, val, kind = "nav") => `<button class="srow" data-a="${a}"><span class="sic">${icon(ic)}</span><span class="lbl">${label}</span>
+      ${kind === "menu" ? `<span class="sval menu">${icon("unfold_more")}${esc(val)}</span>` : kind === "toggle" ? `<span class="sw ${val ? "on" : ""}"><i></i></span>` : `<span class="sval">${val ? `<span>${esc(val)}</span>` : ""}${icon("chevron_left")}</span>`}</button>`;
     const draw = () => {
-      el.innerHTML = `<div class="topbar"><button class="ib" data-b>${icon("chevron_right")}</button><div class="t">הגדרות</div></div>
-      <div class="pad" style="padding-top:10px;padding-bottom:40px">
-        <div class="list">
-          <button class="li" data-a="name"><span class="lbl">שם עברי</span><span class="muted">${esc(S.name || "-")}</span>${icon("chevron_left", "chev")}</button>
-          <button class="li" data-a="age"><span class="lbl">גיל</span><span class="muted num">${S.age}</span>${icon("chevron_left", "chev")}</button>
-          <button class="li" data-a="nusach"><span class="lbl">נוסח</span><span class="muted">${NUSACHIM[nusach()].name}</span>${icon("chevron_left", "chev")}</button>
-          <button class="li" data-a="gender"><span class="lbl">מגדר</span><span class="muted">${S.gender === "woman" ? "אישה" : "גבר"}</span>${icon("chevron_left", "chev")}</button>
-          <button class="li" data-a="rem"><span class="lbl">תזכורות</span>${icon("chevron_left", "chev")}</button>
-          <button class="li" data-a="kab"><span class="lbl">הקבלות שלי</span>${icon("chevron_left", "chev")}</button>
-          <button class="li" data-a="key"><span class="lbl">חיבור הצ'אט (Gemini)</span><span class="muted">${S.geminiKey ? "מחובר" : "לא מחובר"}</span>${icon("chevron_left", "chev")}</button>
-        </div>
-        <div class="list" style="margin-top:14px"><button class="li" data-a="reset" style="color:#C0503A"><span class="lbl">איפוס והתחלה מחדש</span></button></div>
-        <p class="muted center" style="font-size:12.5px;line-height:1.6;margin-top:24px">טקסטים: ספריא (Sefaria) · סידור ספרד ואשכנז: מצודה (CC-BY) · עדות המזרח: מהדורת Shaliehsaboo (CC0) · תנ"ך עם ניקוד (נחלת הכלל).<br>איורים: Microsoft Fluent Emoji (MIT). אייקונים: Material Symbols.</p></div>`;
+      const R = S.rem || {}; const th = THEMES.find((t) => t[0] === (S.theme || "shachar")) ? (S.theme || "shachar") : "shachar";
+      el.innerHTML = `<div class="topbar blur"><button class="ib" data-b>${icon("chevron_right")}</button></div>
+      <div class="pad settings" style="padding-bottom:40px">
+        <h1 class="h-page" style="margin:2px 4px 16px">הגדרות</h1>
+        <div class="share-card"><div class="t">${icon("auto_awesome")}שתף את האפליקציה</div>
+          <p>מכיר מישהו שזה יכול לחזק? שלח לו קישור. בלי מנויים ובלי פרסומות.</p><button data-a="share">לשיתוף האפליקציה</button></div>
+        <div class="slabel">מראה</div>
+        <div class="themes">${THEMES.map(([k, n, bg, ac, bar]) => `<button data-theme-pick="${k}" class="${k === th ? "on" : ""}" style="--tb:${bg};--ta:${ac};--tl:${bar}">
+          <span class="tprev"><i class="dot"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i>${k === th ? `<span class="tchk">${icon("check")}</span>` : ""}</span><span class="tn">${n}</span></button>`).join("")}</div>
+        <div class="slabel">אישי</div>
+        <div class="scard">${row("name", "badge", "שם", S.name || "-")}${row("age", "cake", "גיל", String(S.age))}${row("gender", "wc", "מגדר", S.gender === "woman" ? "אישה" : "גבר", "menu")}</div>
+        <div class="slabel">תפילה</div>
+        <div class="scard">${row("nusach", "auto_stories", "נוסח", NUSACHIM[nusach()].name, "menu")}</div>
+        <div class="slabel">התראות</div>
+        <div class="scard">${row("remToggle", "notifications", "תזכורות יומיות", R.on !== false, "toggle")}${row("rem", "schedule", "זמני התראות", "")}</div>
+        <div class="slabel">אפליקציה</div>
+        <div class="scard">${row("lang", "translate", "שפה", "עברית", "menu")}${row("font", "format_size", "גודל גופן לקריאה", `${Math.round(22 * (S.fontScale || 1))}pt`)}
+          ${row("layout", "format_align_right", "פריסת הפסוקים", (LAYOUTS.find((l) => l[0] === S.layout) || LAYOUTS[0])[1], "menu")}</div>
+        <div class="slabel">ווידג'ט</div>
+        <div class="scard">${row("widgets", "widgets", "גלריית הווידג'טים", "")}${row("wcontent", "widgets", "תוכן הווידג'ט", (WIDGET_CONTENT.find((w) => w[0] === S.widgetContent) || WIDGET_CONTENT[2])[1], "menu")}</div>
+        <p class="snote">בחרו מה יציג ווידג'ט ההשראה היומית: פסוקי תהילים, דברי חוכמה אחרים, או את שניהם. העדכון עשוי לקחת רגע.</p>
+        <div class="slabel">עוד</div>
+        <div class="scard">${row("kab", "front_hand", "הקבלות שלי", "")}${row("key", "chat", "חיבור הצ'אט (Gemini)", S.geminiKey ? "מחובר" : "לא מחובר")}</div>
+        <div class="slabel">משפטי</div>
+        <div class="scard">${row("privacy", "description", "פרטיות", "")}${row("sources", "description", "מקורות ורישיונות", "")}</div>
+        <div class="slabel">אודות</div>
+        <div class="scard"><div class="srow"><span class="sic">${icon("info")}</span><span class="lbl">גרסה</span><span class="sval"><span class="num">${APP_VERSION}</span></span></div></div>
+        <div class="scard" style="margin-top:14px"><button class="srow" data-a="reset" style="color:#C0503A"><span class="sic" style="background:#FBE3DE;color:#C0503A">${icon("restart_alt")}</span><span class="lbl">איפוס והתחלה מחדש</span></button></div>
+      </div>`;
     };
     draw();
+    const redrawAll = () => { draw(); refreshRoot(); };
     el.onclick = (e) => {
       if (e.target.closest("[data-b]")) return back();
+      const t = e.target.closest("[data-theme-pick]");
+      if (t) { S.theme = t.dataset.themePick; save(); import("./app.js").then((m) => m.applyTheme()); return redrawAll(); }
       const b = e.target.closest("[data-a]"); if (!b) return;
-      const a = b.dataset.a;
+      const a = b.dataset.a, val = $(".sval", b) || b;
+      if (a === "share") { const url = "https://haimam89.github.io/siddur-app/"; if (navigator.share) navigator.share({ title: APP_NAME, text: `${APP_NAME}: סידור, תהילים ותפילות`, url }).catch(() => {}); else navigator.clipboard?.writeText(url).then(() => toast("הקישור הועתק")); }
       if (a === "name") editName(draw);
       if (a === "age") sheet(`<h3>גיל</h3><input class="name-in num" id="ag" type="number" inputmode="numeric" value="${S.age}" style="margin:12px 0 16px"><button class="btn" id="s">שמירה</button>`, (sh, c) => {
-        $("#s", sh).onclick = () => { const v = +$("#ag", sh).value; if (v > 0 && v < 130) { S.age = v; save(); } c(); draw(); }; });
-      if (a === "nusach") nusachSheet(() => { draw(); refreshRoot(); });
-      if (a === "gender") { S.gender = S.gender === "woman" ? "man" : "woman"; save(); draw(); }
-      if (a === "kab") import("./extras.js").then((m) => m.openMyKabbalot());
+        $("#s", sh).onclick = () => { const v = +$("#ag", sh).value; if (v > 0 && v < 130) { S.age = v; save(); } c(); redrawAll(); }; });
+      if (a === "gender") popMenu(val, [["man", "גבר"], ["woman", "אישה"]], S.gender, (v) => { S.gender = v; save(); redrawAll(); });
+      if (a === "nusach") popMenu(val, NUSACH_ORDER.map((k) => [k, NUSACHIM[k].name]), nusach(), (v) => { S.nusach = v; save(); toast(`הנוסח עודכן: ${NUSACHIM[v].name}`); redrawAll(); });
+      if (a === "remToggle") { S.rem = S.rem || {}; S.rem.on = S.rem.on === false; save(); import("./extras.js").then((m) => m.scheduleReminders()); draw(); }
       if (a === "rem") import("./extras.js").then((m) => m.openReminders());
+      if (a === "lang") popMenu(val, [["he", "עברית"]], "he", () => {});
+      if (a === "font") fontSheet(document.documentElement, draw);
+      if (a === "layout") popMenu(val, LAYOUTS, S.layout || "lines", (v) => { S.layout = v; save(); draw(); });
+      if (a === "widgets") import("./widgets.js").then((m) => m.openWidgetGallery());
+      if (a === "wcontent") popMenu(val, WIDGET_CONTENT, S.widgetContent || "both", (v) => { S.widgetContent = v; save(); draw(); import("./widgets.js").then((m) => m.syncWidgets()); });
+      if (a === "kab") import("./extras.js").then((m) => m.openMyKabbalot());
       if (a === "key") keySheet(draw);
+      if (a === "privacy") sheet(`<h3>פרטיות</h3><p style="text-align:right">כל מה שתכניס לאפליקציה (שם, גיל, רצף, קבלות, הדגשות ושיחות) נשמר רק בטלפון שלך. אין חשבון ואין שרת שלנו.<br><br>טקסטי התפילות נטענים מספריא (Sefaria). אם חיברת את הצ'אט, השאלות נשלחות ל-Google Gemini עם המפתח שלך.</p>`);
+      if (a === "sources") sheet(`<h3>מקורות ורישיונות</h3><p style="text-align:right">טקסטים: ספריא (Sefaria). סידור ספרד ואשכנז: מצודה (CC-BY). עדות המזרח: מהדורת Shaliehsaboo (CC0). תנ"ך עם ניקוד (נחלת הכלל).<br><br>איורים: Microsoft Fluent Emoji (MIT). אייקונים: Material Symbols (Apache 2.0).</p>`);
       if (a === "reset") sheet(`<h3>לאפס הכל?</h3><p>הרצף, הקבלות, ההדגשות והשיחות יימחקו.</p><button class="btn" id="y" style="background:#C0503A">כן, לאפס</button>`, (sh) => {
         $("#y", sh).onclick = () => { localStorage.clear(); location.reload(); }; });
     };

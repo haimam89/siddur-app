@@ -35,14 +35,14 @@ function openKabbalaDetail(k) {
         <div style="border-radius:var(--r);padding:16px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(90deg, ${k.color}, ${shade(k.color, 22)})">
           <span style="font-size:40px" class="ms">${k.icon}</span><div><div style="opacity:.9;font-size:14.5px">${S.gender === "woman" ? "אני לוקחת על עצמי" : "אני לוקח על עצמי"}</div>
           <div style="font-weight:700;font-size:18px;margin-top:2px">${esc(k.text)}</div></div></div>
-        <div style="font-weight:600;color:#5B6476;margin:22px 2px 10px">למשך כמה זמן?</div>
+        <div style="font-weight:600;color:var(--text2);margin:22px 2px 10px">למשך כמה זמן?</div>
         <div class="chips">${KABBALA_DAYS.map((d) => `<button class="chip ${d === days ? "on" : ""}" data-d="${d}">${d} ימים</button>`).join("")}</div>
-        <div style="font-weight:600;color:#5B6476;margin:22px 2px 10px">שעת התזכורת</div>
+        <div style="font-weight:600;color:var(--text2);margin:22px 2px 10px">שעת התזכורת</div>
         <label class="card" style="height:52px;display:flex;align-items:center;padding:0 16px;gap:10px">
           <span class="num" style="flex:1;font-size:19px;font-weight:700;color:var(--navy);direction:ltr;text-align:left" id="tv">${time}</span>
           <span class="ms" style="color:${k.color}">schedule</span><input type="time" id="ti" value="${time}" style="position:absolute;opacity:0;width:1px;height:1px"></label>
         <p class="muted" style="font-size:13.5px;margin:12px 2px">לא יישלחו תזכורות בשבת.</p>
-        <p style="font-size:14px;color:#3A4252;margin:6px 2px 20px;display:flex;gap:6px;align-items:center">${icon("notifications", "")} תזכורת בכל יום בשעה <span class="num">${time}</span>, למשך ${days} ימים</p>
+        <p style="font-size:14px;color:var(--text2);margin:6px 2px 20px;display:flex;gap:6px;align-items:center">${icon("notifications", "")} תזכורת בכל יום בשעה <span class="num">${time}</span>, למשך ${days} ימים</p>
         <button class="btn sq" id="take" style="background:${k.color};box-shadow:none">לקחת על עצמי</button></div>`;
       $("[data-b]", el).onclick = back;
       $$("[data-d]", el).forEach((b) => (b.onclick = () => { days = +b.dataset.d; draw(); }));
@@ -166,7 +166,7 @@ export function openTefillin() {
           <button class="btn sq hand" data-h="left" style="height:46px;border-radius:23px;box-shadow:none">שמאל</button></div></div>
         <button class="btn sq" id="go" style="margin-top:18px;border-radius:14px">להתחיל</button>
         <button id="txt" class="center muted" style="display:block;width:100%;margin-top:18px;font-size:14px">אני כבר יודע איך, הצג לי רק את הנוסח</button></div>`;
-    const paint = () => $$(".hand", el).forEach((b) => { const on = b.dataset.h === S.hand; b.style.background = on ? "var(--orange)" : "#FBE6D5"; b.style.color = on ? "#fff" : "var(--navy)"; });
+    const paint = () => $$(".hand", el).forEach((b) => { const on = b.dataset.h === S.hand; b.style.background = on ? "var(--orange)" : "var(--orange-soft)"; b.style.color = on ? "#fff" : "var(--navy)"; });
     paint();
     $$(".hand", el).forEach((b) => (b.onclick = () => { S.hand = b.dataset.h; save(); paint(); }));
     $("[data-b]", el).onclick = back;
@@ -269,9 +269,9 @@ function openBracha(b) {
         <div class="bcard" style="pointer-events:none"><div class="pic" style="height:150px">${pics(b.imgs).replace(/width:(\d+(\.\d+)?)px;height:(\d+(\.\d+)?)px/g, (m, w) => `width:${w * 1.5}px;height:${w * 1.5}px`)}</div></div>
         <div class="muted" style="font-weight:600;margin:20px 2px 8px">ברכה ראשונה</div>
         <div class="card" style="padding:18px;font-family:var(--serif);font-size:23px;line-height:1.7;color:var(--navy);text-align:center">${b.first}</div>
-        <p style="font-size:15px;line-height:1.7;color:#3A4252;margin:14px 2px">${esc(b.note)}</p>
+        <p style="font-size:15px;line-height:1.7;color:var(--text2);margin:14px 2px">${esc(b.note)}</p>
         <div class="muted" style="font-weight:600;margin:16px 2px 8px">ברכה אחרונה</div>
-        <button class="li-card" id="after"><span class="sq-icon" style="width:34px;height:34px;background:#FBE6D5;color:var(--orange-ink)">${icon("menu_book")}</span><span class="lbl">${esc(b.after)}</span>${icon("chevron_left", "chev")}</button>
+        <button class="li-card" id="after"><span class="sq-icon" style="width:34px;height:34px;background:var(--orange-soft);color:var(--orange-ink)">${icon("menu_book")}</span><span class="lbl">${esc(b.after)}</span>${icon("chevron_left", "chev")}</button>
         <div class="muted" style="font-weight:600;margin:16px 2px 8px">לדוגמה</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">${foods.map((f) => `<span style="background:#fff;border-radius:16px;padding:6px 14px;font-size:14.5px;box-shadow:var(--shadow)">${f}</span>`).join("")}</div></div>`;
     $("[data-b]", el).onclick = back;

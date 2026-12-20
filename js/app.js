@@ -77,6 +77,7 @@ export function markDone(id) {
   else if (S.streak.last === y || (new Date().getDay() === 0 && S.streak.last === y2)) { S.streak.count++; S.streak.last = k; }
   else { S.streak.count = 1; S.streak.last = k; }
   save();
+  import("./widgets.js").then((m) => m.syncWidgets()); // home-screen widgets show today's progress
 }
 export const isDone = (id, d = new Date()) => !!(S.done[dayKey(d)] || {})[id];
 
@@ -173,6 +174,14 @@ async function onHomeClick(e, el) {
   else if (act === "ask-parasha") M.openAsk(`תן לי דבר תורה קצר על פרשת ${calendar && calendar.parasha ? calendar.parasha.displayValue.he : "השבוע"}`);
 }
 export { refreshRoot };
+const THEME_BAR = { shachar: "#F4D3B8", pricha: "#F7CFD8", klaf: "#E5D0B3", layla: "#111829" };
+export function applyTheme() {
+  const th = THEME_BAR[S.theme] ? S.theme : "shachar";
+  document.documentElement.dataset.theme = th;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_BAR[th]);
+  // installed app: light status-bar icons on the dark theme
+  try { window.Capacitor?.Plugins?.StatusBar?.setStyle({ style: th === "layla" ? "DARK" : "LIGHT" }); } catch {}
+}
 
 /* ====================== START ====================== */
 async function start() {
@@ -182,6 +191,7 @@ async function start() {
   nav.classList.add("on");
   setTab("home");
   M.scheduleReminders(); // installed app: top up the next weeks of reminders each time it opens
+  setTimeout(() => import("./widgets.js").then((m) => m.syncWidgets()), 3000);
 }
 // tapping a notification opens the matching screen
 import("./notify.js").then((N) => N.onNotificationTap(async (open) => {
@@ -196,7 +206,15 @@ export function finishOnboarding() {
   history.replaceState({ depth: 0 }, "");
   nav.classList.add("on"); setTab("home");
 }
-start();
+applyTheme();
+// opening screen: a short verse, then fade into the app
+const SPLASH_VERSES = [["עַל כָּל פְּשָׁעִים תְּכַסֶּה אַהֲבָה", "משלי י׳:י״ב"], ["שִׁוִּיתִי ה׳ לְנֶגְדִּי תָמִיד", "תהלים ט״ז:ח׳"],
+  ["זֶה הַיּוֹם עָשָׂה ה׳ נָגִילָה וְנִשְׂמְחָה בוֹ", "תהלים קי״ח:כ״ד"], ["טוֹב לְהֹדוֹת לַה׳", "תהלים צ״ב:ב׳"], ["כֹּל הַנְּשָׁמָה תְּהַלֵּל יָהּ", "תהלים ק״נ:ו׳"],
+  ["ה׳ רֹעִי לֹא אֶחְסָר", "תהלים כ״ג:א׳"], ["קַוֵּה אֶל ה׳ חֲזַק וְיַאֲמֵץ לִבֶּךָ", "תהלים כ״ז:י״ד"], ["נֵר ה׳ נִשְׁמַת אָדָם", "משלי כ׳:כ״ז"]];
+const splash = document.getElementById("splash"), splashAt = Date.now();
+if (splash) { const [v, s] = SPLASH_VERSES[Math.floor(Math.random() * SPLASH_VERSES.length)]; document.getElementById("spv").textContent = v; document.getElementById("sps").textContent = s; }
+const hideSplash = () => { if (!splash) return; setTimeout(() => { splash.classList.add("out"); setTimeout(() => splash.remove(), 500); }, Math.max(0, 1500 - (Date.now() - splashAt))); };
+start().finally(hideSplash);
 // keep the meat-milk timer live
 setInterval(() => { if (S.meatTimer && tab === "home" && !stack.length) refreshRoot(); }, 30000);
 

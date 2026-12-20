@@ -4,4 +4,14 @@
     <string name="title_activity_main">הנשמה שלי</string>
     <string name="package_name">com.personal.siddurapp</string>
     <string name="custom_url_scheme">com.personal.siddurapp</string>
+    <string name="w_verse">פסוק היום</string>
+    <string name="w_verse_desc">פסוק מתחלף מתהילים ומחכמת ישראל</string>
+    <string name="w_chizuk">חיזוק</string>
+    <string name="w_chizuk_desc">משפט חיזוק מתחלף לאורך היום</string>
+    <string name="w_streak">רצף</string>
+    <string name="w_streak_desc">הרצף השבועי שלך במבט אחד</string>
+    <string name="w_parasha">פרשת השבוע</string>
+    <string name="w_parasha_desc">פרשת השבוע, מתחדשת מדי שבוע</string>
+    <string name="w_journey">המסע היומי</string>
+    <string name="w_journey_desc">התפילות של היום וההתקדמות שלך</string>
 </resources>
