@@ -13,8 +13,8 @@ const SLIDES = [
   { img: ["sunrise_over_mountains", "sparkles"], title: `יום אחרי יום,<br>בונים <span class="accent">חיבור</span> שמחזיק.` },
 ];
 
-const STEPS = ["intro", "gender", "age", "name", "freq", "meaning", "level", "prep", "plan", "ask", "vision", "remind"];
-const QSTEPS = ["gender", "age", "name", "freq", "meaning", "level"];
+const STEPS = ["intro", "gender", "nusach", "age", "name", "freq", "meaning", "level", "prep", "plan", "ask", "vision", "remind"];
+const QSTEPS = ["gender", "nusach", "age", "name", "freq", "meaning", "level"];
 let step = 0, slide = 0;
 
 export function startOnboarding() { step = 0; slide = 0; render(); }
@@ -68,6 +68,11 @@ const VIEWS = {
     el.innerHTML = shell(`<h1>קצת עלייך</h1><p class="sub">זה עוזר לנו להציג תפילות ומנהגים שמתאימים לך.</p>
       ${option("woman", "אישה", "woman", S.gender)}${option("man", "גבר", "man", S.gender)}`, { ctaOn: !!S.gender });
     pick(el, (v) => { S.gender = v; save(); });
+  },
+  nusach(el) {
+    el.innerHTML = shell(`<h1>${g("באיזה נוסח אתה מתפלל?", "באיזה נוסח את מתפללת?")}</h1><p class="sub">הסידור והתפילות יוצגו בנוסח שלך. אפשר לשנות בכל רגע בהגדרות.</p>
+      ${option("sefard", "נוסח ספרד", "auto_stories", S.nusach)}${option("ashkenaz", "נוסח אשכנז", "menu_book", S.nusach)}${option("edot", "עדות המזרח (ספרדי)", "import_contacts", S.nusach)}`, { ctaOn: !!S.nusach });
+    pick(el, (v) => { S.nusach = v; save(); });
   },
   age(el) {
     const ages = []; for (let a = 8; a <= 120; a++) ages.push(a);

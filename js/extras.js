@@ -1,7 +1,7 @@
 import { $, $$, esc, icon, heNum, toast } from "./util.js";
 import { S, save, push, back, sheet, markDone, refreshRoot } from "./app.js";
-import { KABBALOT, KABBALA_DAYS, TEFILLIN_STEPS, BRACHOT, FOODS, WALL_VERSES, APP_NAME } from "./data.js";
-import { getText, TANAKH_VERSION, clean } from "./sefaria.js";
+import { KABBALOT, KABBALA_DAYS, TEFILLIN_STEPS, BRACHOT, FOODS, WALL_VERSES, APP_NAME, NUSACH_PATHS } from "./data.js";
+import { getText, TANAKH_VERSION, clean, siddurBase } from "./sefaria.js";
 import { isNative, syncReminders, askPermission, testReminder, remSettings, DAILY } from "./notify.js";
 
 const topbar = (t, { close = false, center = false, extra = "" } = {}) =>
@@ -172,7 +172,7 @@ export function openTefillin() {
     $("[data-b]", el).onclick = back;
     $("#go", el).onclick = () => openStep(0);
     $("#txt", el).onclick = () => import("./screens.js").then((m) => m.openReader({ title: "תפילין", compass: true, doneId: "tefillin",
-      load: async function* () { const t = await getText("Siddur Sefard, Upon Arising, Tefilin"); yield { ref: "Siddur Sefard, Upon Arising, Tefilin", segments: t.segments }; } }));
+      load: async function* () { const M = await import("./screens.js"); const ref = `${siddurBase(M.nusach())}, ${NUSACH_PATHS[M.nusach()].tefillin.path.split(" > ").join(", ")}`; const t = await getText(ref); yield { ref, segments: t.segments }; } }));
   }, { anim: "enter-up" });
 }
 function openStep(i) {
@@ -275,14 +275,14 @@ function openBracha(b) {
         <div class="muted" style="font-weight:600;margin:16px 2px 8px">לדוגמה</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">${foods.map((f) => `<span style="background:#fff;border-radius:16px;padding:6px 14px;font-size:14.5px;box-shadow:var(--shadow)">${f}</span>`).join("")}</div></div>`;
     $("[data-b]", el).onclick = back;
-    $("#after", el).onclick = () => import("./screens.js").then((m) => m.openReader({ title: b.after, load: async function* () { const t = await getText(b.afterRef); yield { ref: b.afterRef, segments: t.segments }; } }));
+    $("#after", el).onclick = () => import("./screens.js").then((m) => m.openSiddurPath(NUSACH_PATHS[m.nusach()][b.afterKey].path, { he: b.after }));
   });
 }
 
 /* ====================== WALLPAPER WITH A VERSE ====================== */
 const PAPERS = [["שמנת", "#F6EEDC"], ["ורדרד", "#F4E1E3"], ["מרווה", "#EEF0DE"], ["לבנדר", "#EEE8F0"]];
 const SOFT = [["אפרסק", ["#FBE3D0", "#F6C9A9"]], ["שקיעה", ["#FCE6C9", "#E8B9C9"]], ["ים", ["#DDEBF2", "#B9D3E6"]], ["חול", ["#F5EBDD", "#E4D2B8"]]];
-const FLOWERS = ["cherry_blossom", "rose", "tulip", "blossom", "hibiscus", "white_flower", "bouquet"];
+const FLOWERS = ["sprig_peony", "sprig_wild", "sprig_rose", "sprig_lavender", "sprig_breath", "sprig_olive"]; // hand-painted style sprigs (img/sprigs)
 export function openWallpaper() {
   const st = { mode: 0, paper: 0, soft: 0, flower: 0, verse: 0 };
   push((el) => {
@@ -296,7 +296,7 @@ export function openWallpaper() {
         <button class="btn outline" id="set" style="margin-top:12px">הגדרה כטפט</button></div>`;
     const cv = $("#cv", el), g = cv.getContext("2d");
     const imgs = {};
-    const img = (n) => imgs[n] || (imgs[n] = Object.assign(new Image(), { src: `img/fluent/${n}.png`, onload: () => draw() }));
+    const img = (n) => imgs[n] || (imgs[n] = Object.assign(new Image(), { src: `img/sprigs/${n}.svg`, onload: () => draw() }));
     const verseText = {};
     async function loadVerse(i) {
       const v = WALL_VERSES[i];
@@ -317,8 +317,10 @@ export function openWallpaper() {
       // clock area stays empty at the top
       g.fillStyle = "rgba(80,70,60,.55)"; g.font = "300 230px Roboto"; g.fillText(new Date().toTimeString().slice(0, 5), W / 2, 460);
       const fl = img(FLOWERS[st.flower]);
-      if (st.mode === 2) { for (let k = 0; k < 7; k++) { const f = img(FLOWERS[(st.flower + k) % FLOWERS.length]); if (f.complete) g.drawImage(f, [60, 820, 140, 760, 40, 880, 460][k], [700, 760, 1900, 1950, 1300, 1350, 2050][k], 200, 200); } }
-      else if (fl.complete) g.drawImage(fl, W / 2 - 100, 720, 200, 200);
+      if (st.mode === 2) { for (let k = 0; k < 6; k++) { const f = img(FLOWERS[(st.flower + k) % FLOWERS.length]); if (!f.complete) continue;
+          const x = [40, 800, 90, 770, 10, 840][k], y = [620, 680, 1660, 1720, 1980, 2010][k], r = [-14, 12, 8, -10, 18, -16][k];
+          g.save(); g.translate(x + 120, y + 120); g.rotate(r * Math.PI / 180); g.drawImage(f, -120, -120, 240, 240); g.restore(); } }
+      else if (fl.complete) g.drawImage(fl, W / 2 - 140, 680, 280, 280);
       const v = WALL_VERSES[st.verse];
       g.fillStyle = "#3A3A40"; g.font = "700 70px 'Frank Ruhl Libre'"; g.fillText(v.title, W / 2, 1060);
       g.font = "400 46px 'Frank Ruhl Libre'"; g.fillStyle = "#47474E";
@@ -334,7 +336,7 @@ export function openWallpaper() {
       $$("#modes .chip", el).forEach((c) => { const on = +c.dataset.m === st.mode; c.style.background = on ? "var(--orange)" : "#fff"; c.style.color = on ? "#fff" : "var(--ink)"; });
       $$("#vs button", el).forEach((c) => { const on = +c.dataset.v === st.verse; c.style.background = on ? "var(--orange)" : "#fff"; c.style.color = on ? "#fff" : "var(--ink)"; });
     }
-    const flowerRow = () => `<div style="display:flex;gap:10px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none">${FLOWERS.map((f, i) => `<button data-f="${i}" style="flex:none;width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;${st.flower === i ? "outline:2.5px solid var(--orange);outline-offset:2px" : ""}"><img src="img/fluent/${f}.png" style="width:38px"></button>`).join("")}</div>`;
+    const flowerRow = () => `<div style="display:flex;gap:10px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none">${FLOWERS.map((f, i) => `<button data-f="${i}" style="flex:none;width:62px;height:62px;border-radius:50%;background:#fff;display:grid;place-items:center;${st.flower === i ? "outline:2.5px solid var(--orange);outline-offset:2px" : ""}"><img src="img/sprigs/${f}.svg" style="width:50px;height:50px"></button>`).join("")}</div>`;
     el.onclick = async (e) => {
       if (e.target.closest("[data-b],[data-b2]")) return back();
       const t = e.target.closest("[data-m],[data-p],[data-s],[data-f],[data-v]");

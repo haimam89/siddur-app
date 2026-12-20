@@ -76,7 +76,7 @@ export function nameVersesLabel(name) {
 /* ---------- Storage ---------- */
 const KEY = "neshama_state_v1";
 const DEFAULT = {
-  onboarded: false, gender: null, age: 20, name: "", freq: null, meaning: null, level: null,
+  onboarded: false, gender: null, nusach: null, age: 20, name: "", freq: null, meaning: null, level: null,
   remindersOK: null, hand: "right", fontScale: 1, done: {}, streak: { count: 0, last: null },
   kabbalot: [], meatTimer: null, highlights: [], chat: [], geminiKey: "", seenAiNote: false,
 };

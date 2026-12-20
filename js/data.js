@@ -8,17 +8,17 @@ export const CARDS = [
   { id: "tefillin", title: "תפילין", icon: "stacks", color: "#AC7B60", art: "tefillin", men: true,
     desc: "הנחת תפילין בכל בוקר של חול. אפשר להיעזר במדריך צעד אחר צעד.", action: "tefillin" },
   { id: "shacharit", title: "שחרית", icon: "light_mode", color: "#D19C4F", art: "sun",
-    desc: "תפילת הבוקר: ברכות השחר, פסוקי דזמרה, קריאת שמע ותפילת העמידה.", action: "siddur:Weekday Shacharit" },
+    desc: "תפילת הבוקר: ברכות השחר, פסוקי דזמרה, קריאת שמע ותפילת העמידה.", action: "siddur:shacharit" },
   { id: "tehillim_yomi", title: "תהילים יומי", icon: "menu_book", color: "#75A28E", art: "leaves", sub: "yomi",
     desc: "חלוקה מסורתית של ספר תהילים לפי ימי החודש העברי. כך מסיימים את כל הספר בכל חודש.", action: "tehillim:yomi" },
   { id: "tehillim_ishi", title: "תהילים אישי", icon: "favorite", color: "#A57D88", art: "swirl", sub: "ishi",
     desc: "קוראים את פרק התהילים שמספרו שווה לגיל שלך ועוד אחד, ברכה אישית לשנת החיים שאת/ה בה עכשיו.", action: "tehillim:ishi" },
   { id: "mincha", title: "מנחה", icon: "sunny", color: "#DD783A", art: "flow",
-    desc: "תפילת אחר הצהריים. כמה דקות של עצירה באמצע היום.", action: "siddur:Weekday Mincha" },
+    desc: "תפילת אחר הצהריים. כמה דקות של עצירה באמצע היום.", action: "siddur:mincha" },
   { id: "maariv", title: "מעריב", icon: "bedtime", color: "#65577A", art: "stars",
-    desc: "תפילת הערב: קריאת שמע וברכותיה ותפילת העמידה.", action: "siddur:Weekday Maariv" },
+    desc: "תפילת הערב: קריאת שמע וברכותיה ותפילת העמידה.", action: "siddur:maariv" },
   { id: "kriat_shema", title: "קריאת שמע על המיטה", icon: "bed", color: "#5B7FA6", art: "night",
-    desc: "לפני השינה: קריאת שמע ותפילות לשמירה בלילה.", action: "siddur:Bedtime Shema" },
+    desc: "לפני השינה: קריאת שמע ותפילות לשמירה בלילה.", action: "siddur:shema" },
 ];
 
 /* ---------- Kabbalot (personal resolutions) ---------- */
@@ -37,54 +37,119 @@ export const KABBALOT = [
 ];
 export const KABBALA_DAYS = [2, 7, 30, 40];
 
-/* ---------- Siddur menu: groups built from Sefaria's Siddur Sefard structure ---------- */
-export const SIDDUR_GROUPS = [
-  { title: "תפילות יומיות", icon: "wb_twilight", tint: "#F6E3C4", ink: "#D2A764", items: [
-    ["Upon Arising", "wb_twilight"], ["Weekday Shacharit", "wb_twilight"], ["Weekday Mincha", "sunny"],
-    ["Weekday Maariv", "bedtime"], ["Kiddush Levanah", "dark_mode"], ["Bedtime Shema", "bed"]] },
-  { title: "שבת", icon: "auto_awesome", tint: "#E7E2F3", ink: "#8E80C2", items: [
-    ["Shabbat Candle Lighting", "water_drop"], ["Shabbat Eve Mincha", "sunny"], ["Kabbalat Shabbat", "auto_awesome"],
-    ["Shabbat Eve Maariv", "bedtime"], ["Shabbat Evening Meal", "restaurant"], ["Shabbat Morning Services", "wb_twilight"],
-    ["Musaf", "auto_stories"], ["Shabbat Day Meal", "restaurant"], ["Shabbat Mincha", "sunny"], ["Third Meal", "restaurant"],
-    ["Motzaei Shabbat", "dark_mode"]] },
-  { title: "חגים", icon: "star", tint: "#FBE3D3", ink: "#E2874A", items: [
-    ["Lag BaOmer Songs", "music_note"], ["Shaking Lulav", "eco"], ["Rosh Chodesh", "dark_mode"], ["Holidays", "star"],
-    ["Nissan", "eco"], ["Pesach Haggadah", "menu_book"], ["Sukkot", "cottage"], ["Simchat Torah", "celebration"],
-    ["Shavuot", "local_florist"], ["Yotzerot", "auto_stories"], ["Chanukah", "local_fire_department"], ["Purim", "theater_comedy"],
-    ["Fast Days", "water_drop"]] },
-  { title: "ברכות", icon: "folded_hands", tint: "#E3EEE6", ink: "#6E9A82", items: [
-    ["Various Blessings", "folded_hands"], ["Mealtime Blessings", "restaurant"], ["Birchat HaMazon", "restaurant"],
-    ["Blessings", "folded_hands"], ["Eruv Tavshilin", "eco"]] },
-  { title: "עוד", icon: "more_horiz", tint: "#ECEAEA", ink: "#8C8F96", items: [
-    ["Additional Prayers ", "menu_book"], ["Torah Readings", "menu_book"], ["Priestly Blessing", "folded_hands"],
-    ["Various Prayers & Segulot", "menu_book"]] },
-];
+/* ---------- Nusach: each one opens its own full siddur from Sefaria ----------
+   Paths use the siddur's own section names, joined with " > ".
+   list: true  -> open as a list of its parts instead of one long reading.
+   skip: [...] -> parts left out of that reading (they have their own entry). */
+export const NUSACHIM = {
+  sefard: { name: "ספרד", desc: "נוסח ספרד (חסידי)", index: "Siddur_Sefard" },
+  ashkenaz: { name: "אשכנז", desc: "אשכנזי", index: "Siddur_Ashkenaz" },
+  edot: { name: "עדות המזרח", desc: "ספרדי ועדות המזרח", index: "Siddur_Edot_HaMizrach" },
+};
+export const NUSACH_ORDER = ["sefard", "ashkenaz", "edot"];
+
+// The prayers the rest of the app links to, per nusach.
+export const NUSACH_PATHS = {
+  sefard: {
+    shacharit: { path: "Weekday Shacharit" }, mincha: { path: "Weekday Mincha" }, maariv: { path: "Weekday Maariv" },
+    shema: { path: "Bedtime Shema" }, tefillin: { path: "Upon Arising > Tefilin" },
+    mazon: { path: "Birchat HaMazon > Birchat HaMazon" }, shalosh: { path: "Blessings > Me'ein Shalosh" }, nefashot: { path: "Blessings > Borei Nefashot" },
+  },
+  ashkenaz: {
+    shacharit: { path: "Weekday > Shacharit" }, mincha: { path: "Weekday > Minchah" },
+    maariv: { path: "Weekday > Maariv", skip: ["Additions for Motza'ei Shabbat", "Sefirat HaOmer", "Birkat HaLevana", "Keri'at Shema al Hamita"] },
+    shema: { path: "Weekday > Maariv > Keri'at Shema al Hamita" }, tefillin: { path: "Weekday > Shacharit > Preparatory Prayers > Tefillin" },
+    mazon: { path: "Berachot > Birkat HaMazon" }, shalosh: { path: "Berachot > Birkat Hanehenin > Eating" }, nefashot: { path: "Berachot > Birkat Hanehenin > Eating" },
+  },
+  edot: {
+    shacharit: { path: "Weekday Shacharit" }, mincha: { path: "Weekday Mincha" }, maariv: { path: "Weekday Arvit" },
+    shema: { path: "Bedtime Shema" }, tefillin: { path: "Weekday Shacharit > Order of Tefillin" },
+    mazon: { path: "Post Meal Blessing" }, shalosh: { path: "Al Hamihya" }, nefashot: { path: "Blessings on Enjoyments" },
+  },
+};
+
+/* ---------- Siddur menu (same groups for every nusach, items from that nusach's siddur) ---------- */
+export const SIDDUR_GROUP_STYLE = {
+  daily: { title: "תפילות יומיות", icon: "wb_twilight", tint: "#F6E3C4", ink: "#D2A764" },
+  shabbat: { title: "שבת", icon: "auto_awesome", tint: "#E7E2F3", ink: "#8E80C2" },
+  chagim: { title: "חגים", icon: "star", tint: "#FBE3D3", ink: "#E2874A" },
+  brachot: { title: "ברכות", icon: "folded_hands", tint: "#E3EEE6", ink: "#6E9A82" },
+  more: { title: "עוד", icon: "more_horiz", tint: "#ECEAEA", ink: "#8C8F96" },
+};
+const L = { list: true };
+export const SIDDUR_MENUS = {
+  sefard: {
+    daily: [["Upon Arising", "wb_twilight"], ["Weekday Shacharit", "wb_twilight"], ["Weekday Mincha", "sunny"],
+      ["Weekday Maariv", "bedtime"], ["Kiddush Levanah", "dark_mode"], ["Bedtime Shema", "bed"]],
+    shabbat: [["Shabbat Candle Lighting", "water_drop"], ["Shabbat Eve Mincha", "sunny"], ["Kabbalat Shabbat", "auto_awesome"],
+      ["Shabbat Eve Maariv", "bedtime"], ["Shabbat Evening Meal", "restaurant"], ["Shabbat Morning Services", "wb_twilight"],
+      ["Musaf", "auto_stories"], ["Shabbat Day Meal", "restaurant"], ["Shabbat Mincha", "sunny"], ["Third Meal", "restaurant"],
+      ["Motzaei Shabbat", "dark_mode"]],
+    chagim: [["Lag BaOmer Songs", "music_note", L], ["Shaking Lulav", "eco"], ["Rosh Chodesh", "dark_mode"], ["Holidays", "star"],
+      ["Nissan", "eco"], ["Pesach Haggadah", "menu_book"], ["Sukkot", "cottage"], ["Simchat Torah", "celebration"],
+      ["Shavuot", "local_florist"], ["Yotzerot", "auto_stories", L], ["Chanukah", "local_fire_department"], ["Purim", "theater_comedy"],
+      ["Fast Days", "water_drop", L]],
+    brachot: [["Various Blessings", "folded_hands", L], ["Mealtime Blessings", "restaurant"], ["Birchat HaMazon", "restaurant"],
+      ["Blessings", "folded_hands", L], ["Eruv Tavshilin", "eco"]],
+    more: [["Additional Prayers", "menu_book"], ["Torah Readings", "menu_book", L], ["Priestly Blessing", "folded_hands"],
+      ["Various Prayers & Segulot", "menu_book", L]],
+  },
+  ashkenaz: {
+    daily: [["Weekday > Shacharit > Preparatory Prayers", "wb_twilight", { he: "סדר השכמת הבוקר" }], ["Weekday > Shacharit", "wb_twilight", { he: "שחרית לימות החול" }],
+      ["Weekday > Minchah", "sunny", { he: "מנחה לימות החול" }], ["Weekday > Maariv", "bedtime", { he: "מעריב לימות החול", skip: NUSACH_PATHS.ashkenaz.maariv.skip }],
+      ["Weekday > Maariv > Sefirat HaOmer", "calendar_month"], ["Weekday > Maariv > Birkat HaLevana", "dark_mode"],
+      ["Weekday > Maariv > Keri'at Shema al Hamita", "bed"]],
+    shabbat: [["Shabbat > Kabbalat Shabbat", "auto_awesome"], ["Shabbat > Maariv", "bedtime", { he: "מעריב לשבת" }], ["Shabbat > Shabbat Evening", "restaurant"],
+      ["Shabbat > Shacharit", "wb_twilight", { he: "שחרית לשבת" }], ["Shabbat > Musaf LeShabbat", "auto_stories"], ["Shabbat > Daytime Meal", "restaurant"],
+      ["Shabbat > Minchah", "sunny", { he: "מנחה לשבת" }], ["Shabbat > Third Meal", "restaurant"], ["Shabbat > Havdalah", "dark_mode"]],
+    chagim: [["Festivals > Rosh Chodesh", "dark_mode"], ["Festivals > Shalosh Regalim", "star"], ["Festivals > Prayer for Dew", "water_drop"],
+      ["Festivals > Prayer for Rain", "rainy"], ["Festivals > Sukkot", "cottage"], ["Festivals > Chanukah", "local_fire_department"],
+      ["Festivals > Selichot", "water_drop", L]],
+    brachot: [["Berachot > Birkat HaMazon", "restaurant"], ["Berachot > Birkat Hanehenin", "folded_hands", L], ["Berachot > Birkhot Hamitzvot", "folded_hands"],
+      ["Berachot > Tefillat HaDerech", "directions_car"], ["Berachot > Asher Yatzar Etchem Badin", "folded_hands"], ["Berachot > Havinenu", "menu_book"]],
+    more: [["Kaddish", "menu_book", L]],
+  },
+  edot: {
+    daily: [["Preparatory Prayers", "wb_twilight"], ["Weekday Shacharit", "wb_twilight"], ["Additions for Shacharit", "menu_book"],
+      ["Weekday Mincha", "sunny"], ["Weekday Arvit", "bedtime"], ["Counting of the Omer", "calendar_month"],
+      ["Blessing of the Moon", "dark_mode"], ["Bedtime Shema", "bed"], ["The Midnight Rite", "nights_stay"]],
+    shabbat: [["Shabbat Candle Lighting", "water_drop"], ["Song of Songs", "menu_book"], ["Kabbalat Shabbat", "auto_awesome"],
+      ["Shabbat Arvit", "bedtime"], ["Shabbat Evening", "restaurant"], ["Shabbat Shacharit", "wb_twilight"], ["Shabbat Mussaf", "auto_stories"],
+      ["Daytime Meal", "restaurant"], ["Shabbat Mincha", "sunny"], ["Third Meal", "restaurant"], ["Havdalah", "dark_mode"],
+      ["Mishna Study for Shabbat", "menu_book", L]],
+    chagim: [["Rosh Hodesh", "dark_mode"], ["Prayers for Three Festivals", "star"], ["Hanukkah", "local_fire_department"],
+      ["Purim", "theater_comedy"], ["Nissan", "eco"], ["Fast Days and Mourning", "water_drop", L]],
+    brachot: [["Post Meal Blessing", "restaurant"], ["Al Hamihya", "restaurant"], ["Blessings on Enjoyments", "folded_hands"],
+      ["Assorted Blessings and Prayers", "folded_hands", L]],
+    more: [],
+  },
+};
 
 /* ---------- Blessings guide ---------- */
 export const BRACHOT = [
   { id: "motzi", title: "המוציא", sub: "לחם, חלה ופיתה", imgs: ["flatbread", "bread"],
     first: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, הַמּוֹצִיא לֶחֶם מִן הָאָרֶץ.",
-    after: "ברכת המזון", afterRef: "Siddur Sefard, Birchat HaMazon, Birchat HaMazon",
+    after: "ברכת המזון", afterKey: "mazon",
     note: "לפני אכילת לחם נוטלים ידיים ומברכים \"על נטילת ידיים\". המוציא פוטרת את כל מה שאוכלים בתוך הסעודה." },
   { id: "mezonot", title: "מזונות", sub: "מאפים, עוגות ופסטה", imgs: ["shortcake", "cookie", "croissant", "spaghetti"],
     first: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, בּוֹרֵא מִינֵי מְזוֹנוֹת.",
-    after: "על המחיה (ברכה מעין שלוש)", afterRef: "Siddur Sefard, Blessings, Me'ein Shalosh",
+    after: "על המחיה (ברכה מעין שלוש)", afterKey: "shalosh",
     note: "על מאפים ומאכלים מחמשת מיני דגן: חיטה, שעורה, כוסמין, שיבולת שועל ושיפון." },
   { id: "gefen", title: "הגפן", sub: "יין ומיץ ענבים", imgs: ["wine_glass", "grapes"],
     first: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הַגָּפֶן.",
-    after: "על הגפן (ברכה מעין שלוש)", afterRef: "Siddur Sefard, Blessings, Me'ein Shalosh",
+    after: "על הגפן (ברכה מעין שלוש)", afterKey: "shalosh",
     note: "ברכת הגפן על היין פוטרת שאר משקאות ששותים באותה שעה." },
   { id: "etz", title: "העץ", sub: "פירות שגדלים על העץ", imgs: ["red_apple", "tangerine", "olive", "grapes", "peach"],
     first: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הָעֵץ.",
-    after: "בורא נפשות (ועל שבעת המינים: על העץ)", afterRef: "Siddur Sefard, Blessings, Borei Nefashot",
+    after: "בורא נפשות (ועל שבעת המינים: על העץ)", afterKey: "nefashot",
     note: "על פירות של עץ שגזעו נשאר משנה לשנה. על ענבים, תאנים, רימונים, זיתים ותמרים מברכים אחר כך \"על העץ\"." },
   { id: "adama", title: "האדמה", sub: "ירקות ופירות שגדלים באדמה", imgs: ["watermelon", "strawberry", "banana", "carrot", "cucumber", "tomato"],
     first: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, בּוֹרֵא פְּרִי הָאֲדָמָה.",
-    after: "בורא נפשות", afterRef: "Siddur Sefard, Blessings, Borei Nefashot",
+    after: "בורא נפשות", afterKey: "nefashot",
     note: "על ירקות, קטניות ופירות שהצמח שלהם לא נשאר משנה לשנה, כמו בננה, תות ואבטיח." },
   { id: "shehakol", title: "שהכל", sub: "שתייה, בשר, חלב וכל השאר", imgs: ["glass_of_milk", "hot_beverage", "chocolate_bar", "cheese_wedge"],
     first: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהַכֹּל נִהְיָה בִּדְבָרוֹ.",
-    after: "בורא נפשות", afterRef: "Siddur Sefard, Blessings, Borei Nefashot",
+    after: "בורא נפשות", afterKey: "nefashot",
     note: "על כל מה שלא גדל מהאדמה, ועל מאכלים ומשקאות שאין להם ברכה מיוחדת." },
 ];
 // Food search: name -> category id

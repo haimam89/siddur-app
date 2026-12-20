@@ -1,7 +1,7 @@
 import { $, $$, esc, icon, heNum, tehillimToday, nameLetters, verses119ForLetter, toast, dayKey } from "./util.js";
 import { S, save, push, back, sheet, registerTab, setTab, markDone, refreshRoot } from "./app.js";
-import { SIDDUR_GROUPS, TANAKH, CHAT_SUGGESTIONS, APP_NAME } from "./data.js";
-import { getText, getSiddurIndex, clean, TANAKH_VERSION, SIDDUR } from "./sefaria.js";
+import { TANAKH, CHAT_SUGGESTIONS, APP_NAME, NUSACHIM, NUSACH_ORDER, NUSACH_PATHS, SIDDUR_MENUS, SIDDUR_GROUP_STYLE } from "./data.js";
+import { getText, getSiddurIndex, clean, TANAKH_VERSION, siddurBase } from "./sefaria.js";
 export { openKabbalaPicker, openMyKabbalot, openMeatSheet, openTefillin, openBrachot, openWallpaper, scheduleReminders } from "./extras.js";
 import { openTefillin, openBrachot, openWallpaper } from "./extras.js";
 
@@ -145,7 +145,7 @@ export function openCard(c) {
   if (a === "tefillin") return openTefillin();
   if (a === "tehillim:yomi") { const t = tehillimToday(); return openReader({ title: `תהילים יומי · ${t.label}`, load: () => refList(t.refs), doneId: c.id }); }
   if (a === "tehillim:ishi") return openPsalm((+S.age || 20) + 1, c.id);
-  if (a.startsWith("siddur:")) return openSiddurNode(a.slice(7), c.id, c.title);
+  if (a.startsWith("siddur:")) { const p = NUSACH_PATHS[nusach()][a.slice(7)]; return openSiddurPath(p.path, { doneId: c.id, he: c.title, skip: p.skip }); }
 }
 function openModeh() {
   push((el) => {
@@ -162,50 +162,94 @@ function openModeh() {
 }
 
 /* ====================== SIDDUR ====================== */
-function findNode(idx, enTitle) {
-  const t = enTitle.trim();
-  return (idx.schema.nodes || []).find((n) => (n.title || "").trim() === t);
+// Every nusach opens its own siddur. Paths are the siddur's section names joined with " > ".
+export const nusach = () => (NUSACHIM[S.nusach] ? S.nusach : "sefard");
+function findPath(idx, path) {
+  let n = idx.schema;
+  for (const p of path.split(" > ")) { n = (n.nodes || []).find((c) => (c.title || "").trim() === p.trim()); if (!n) return null; }
+  return n;
 }
-export async function openSiddurNode(enTitle, doneId, heOverride) {
-  const idx = await getSiddurIndex().catch(() => null);
+// All readable pieces under a section, in order; sub-sections become headings.
+function flatten(node, ref, skip = [], out = []) {
+  for (const c of node.nodes) {
+    if (skip.includes((c.title || "").trim())) continue;
+    const r = `${ref}, ${c.title.trim()}`;
+    if (c.nodes) { out.push({ title: c.heTitle, big: true, heading: true }); flatten(c, r, [], out); }
+    else out.push({ title: c.heTitle, ref: r });
+  }
+  return out;
+}
+// fetch many pieces a few at a time, hand them back in order
+function pooled(items, n = 6) {
+  const res = items.map(() => { let ok; const p = new Promise((r) => (ok = r)); return { p, ok }; });
+  let i = 0;
+  const work = async () => { while (i < items.length) { const k = i++; const it = items[k];
+    res[k].ok(it.heading ? it : await getText(it.ref).then((t) => ({ ...it, segments: t.segments })).catch(() => ({ ...it, segments: [], failed: true }))); } };
+  for (let w = 0; w < n; w++) work();
+  return res.map((r) => r.p);
+}
+export async function openSiddurPath(path, { doneId, he, skip = [], list = false } = {}) {
+  const key = nusach();
+  const idx = await getSiddurIndex(key).catch(() => null);
   if (!idx) return toast("אין חיבור לאינטרנט");
-  const node = findNode(idx, enTitle); if (!node) return toast("לא נמצא");
-  const base = `${SIDDUR.replace(/_/g, " ")}, ${node.title.trim()}`;
-  const title = heOverride || node.heTitle;
-  // nodes with sub-nodes that the original shows as a list (e.g. ברכות הנהנין): open a list screen
-  if (node.nodes && ["Blessings", "Various Blessings", "Lag BaOmer Songs", "Fast Days", "Torah Readings", "Various Prayers & Segulot", "Yotzerot"].includes(node.title.trim())) {
+  const node = findPath(idx, path); if (!node) return toast("לא נמצא בנוסח הזה");
+  const base = `${siddurBase(key)}, ${path.split(" > ").map((x) => x.trim()).join(", ")}`;
+  const title = he || node.heTitle;
+  if (list && node.nodes) {
     return push((el) => {
-      el.innerHTML = `<div class="topbar"><button class="ib" data-b>${icon("chevron_right")}</button><div class="t">${esc(node.heTitle)}</div></div>
+      el.innerHTML = `<div class="topbar"><button class="ib" data-b>${icon("chevron_right")}</button><div class="t">${esc(title)}</div></div>
         <div class="pad" style="padding-top:14px;padding-bottom:30px">${node.nodes.map((n, i) => `<button class="li-card" data-i="${i}"><span class="sq-icon" style="width:34px;height:34px;background:#FBE6D5;color:var(--orange-ink)">${icon("menu_book")}</span>
           <span class="lbl">${esc(n.heTitle)}</span>${icon("chevron_left", "chev")}</button>`).join("")}</div>`;
       $("[data-b]", el).onclick = back;
-      el.onclick = (e) => { const b = e.target.closest("[data-i]"); if (!b) return; const n = node.nodes[+b.dataset.i];
-        openReader({ title: n.heTitle, compass: true, load: async function* () { const t = await getText(`${base}, ${n.title.trim()}`); yield { ref: `${base}, ${n.title.trim()}`, segments: t.segments }; } }); };
+      el.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) openSiddurPath(`${path} > ${node.nodes[+b.dataset.i].title.trim()}`); };
     });
   }
   openReader({ title, compass: true, toc: !!node.nodes, doneId, load: async function* () {
     if (!node.nodes) { const t = await getText(base); yield { ref: base, segments: t.segments }; return; }
-    // fetch sub-sections in parallel, show them in order
-    const ps = node.nodes.map((n) => getText(`${base}, ${n.title.trim()}`).then((t) => ({ title: n.heTitle, ref: `${base}, ${n.title.trim()}`, segments: t.segments })).catch(() => null));
-    for (const p of ps) { const s = await p; if (s && s.segments.length) yield s; }
+    let missed = 0;
+    for (const p of pooled(flatten(node, base, skip))) {
+      const s = await p;
+      if (s.heading) { yield { title: s.title, big: true, segments: [] }; continue; }
+      if (s.failed) missed++;
+      // some siddurim (Edot HaMizrach) print their own titles inside the text: then skip ours
+      if (s.segments.length) yield { title: /^\s*<big/.test(s.segments[0]) ? "" : s.title, ref: s.ref, segments: s.segments };
+    }
+    if (missed) toast("חלק מהקטעים לא נטענו. אפשר לפתוח שוב");
   } });
 }
+// kept for older links: a top-level section of the current siddur
+export const openSiddurNode = (enTitle, doneId, he) => openSiddurPath(enTitle, { doneId, he });
+
+export function nusachSheet(onDone) {
+  sheet(`<h3>באיזה נוסח ${S.gender === "woman" ? "את מתפללת" : "אתה מתפלל"}?</h3><p>הסידור, התפילות בבית והברכות יוצגו לפי הנוסח שתבחר.</p>
+    <div class="list">${NUSACH_ORDER.map((k) => `<button class="li" data-n="${k}" style="height:58px"><span class="lbl"><b style="display:block;color:var(--navy)">נוסח ${NUSACHIM[k].name}</b><span class="muted" style="font-size:13px">${NUSACHIM[k].desc}</span></span>
+      ${nusach() === k ? `<span class="ms" style="color:var(--orange)">check_circle</span>` : ""}</button>`).join("")}</div>`, (sh, close) => {
+    sh.onclick = (e) => { const b = e.target.closest("[data-n]"); if (!b) return;
+      S.nusach = b.dataset.n; save(); close(); toast(`הנוסח עודכן: ${NUSACHIM[S.nusach].name}`); onDone && onDone(); };
+  });
+}
+
 function siddurTab(el) {
+  const key = nusach(), menu = SIDDUR_MENUS[key];
   const SID_ICON_BG = (g) => `background:${g.tint};color:${g.ink}`;
-  el.innerHTML = `<div class="pad" style="padding-top:22px;padding-bottom:30px"><h1 class="h-page" style="margin:8px 4px 18px">סידור</h1>
+  el.innerHTML = `<div class="pad" style="padding-top:22px;padding-bottom:30px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 4px 18px"><h1 class="h-page" style="margin:0">סידור</h1>
+      <button data-a="nusach" style="display:flex;align-items:center;gap:2px;padding:6px 10px 6px 12px;border-radius:16px;background:rgba(255,255,255,.7);color:var(--navy);font-size:14px;font-weight:600">נוסח ${NUSACHIM[key].name}<span class="ms" style="font-size:20px">expand_more</span></button></div>
     <button class="li-card" data-a="brachot" style="min-height:76px;padding:0 12px 0 15px"><span class="sq-icon" style="width:52px;height:52px;border-radius:13px;background:#FCE7CE;position:relative;overflow:hidden">
       <img src="img/fluent/red_apple.png" style="position:absolute;width:24px;top:6px;right:5px"><img src="img/fluent/grapes.png" style="position:absolute;width:24px;bottom:4px;left:5px"><img src="img/fluent/tangerine.png" style="position:absolute;width:20px;bottom:6px;right:8px"></span>
       <span class="lbl"><b style="display:block;font-size:17px;color:var(--navy)">מה מברכים?</b><span class="muted" style="font-size:14px">מדריך פשוט לברכות על אוכל</span></span>${icon("chevron_left", "chev")}</button>
-    ${SIDDUR_GROUPS.map((g, gi) => `<div class="group-h"><span class="sq-icon" style="${SID_ICON_BG(g)}">${icon(g.icon)}</span><span class="h-sec">${g.title}</span></div>
-      <div class="list" data-g="${gi}">${g.items.map(([en, ic], i) => `<button class="li" data-en="${esc(en)}"><span class="sq-icon" style="${SID_ICON_BG(g)}">${icon(ic)}</span><span class="lbl" data-he="${esc(en)}">…</span>${icon("chevron_left", "chev")}</button>`).join("")}</div>`).join("")}
+    ${Object.entries(menu).filter(([, items]) => items.length).map(([gk, items]) => { const g = SIDDUR_GROUP_STYLE[gk]; return `<div class="group-h"><span class="sq-icon" style="${SID_ICON_BG(g)}">${icon(g.icon)}</span><span class="h-sec">${g.title}</span></div>
+      <div class="list">${items.map(([path, ic, o], i) => `<button class="li" data-g="${gk}" data-i="${i}"><span class="sq-icon" style="${SID_ICON_BG(g)}">${icon(ic)}</span><span class="lbl" data-p="${esc(path)}">${o && o.he ? esc(o.he) : "…"}</span>${icon("chevron_left", "chev")}</button>`).join("")}</div>`; }).join("")}
     </div>`;
-  getSiddurIndex().then((idx) => {
-    $$("[data-he]", el).forEach((s) => { const n = findNode(idx, s.dataset.he); s.textContent = n ? n.heTitle : s.dataset.he; if (!n) s.closest(".li").remove(); });
-  }).catch(() => $$("[data-he]", el).forEach((s) => (s.textContent = s.dataset.he)));
+  getSiddurIndex(key).then((idx) => {
+    $$("[data-p]", el).forEach((s) => { if (s.textContent !== "…") return; const n = findPath(idx, s.dataset.p); if (n) s.textContent = n.heTitle; else s.closest(".li").remove(); });
+  }).catch(() => $$("[data-p]", el).forEach((s) => { if (s.textContent === "…") s.textContent = s.dataset.p.split(" > ").pop(); }));
   el.onclick = (e) => {
-    const b = e.target.closest("[data-en],[data-a]"); if (!b) return;
+    const b = e.target.closest("[data-g],[data-a]"); if (!b) return;
     if (b.dataset.a === "brachot") return openBrachot();
-    openSiddurNode(b.dataset.en);
+    if (b.dataset.a === "nusach") return nusachSheet(() => siddurTab(el));
+    const [path, , o = {}] = menu[b.dataset.g][+b.dataset.i];
+    openSiddurPath(path, { he: o.he, skip: o.skip, list: o.list });
   };
 }
 
@@ -406,13 +450,14 @@ export function openSettings() {
         <div class="list">
           <button class="li" data-a="name"><span class="lbl">שם עברי</span><span class="muted">${esc(S.name || "-")}</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="age"><span class="lbl">גיל</span><span class="muted num">${S.age}</span>${icon("chevron_left", "chev")}</button>
+          <button class="li" data-a="nusach"><span class="lbl">נוסח</span><span class="muted">${NUSACHIM[nusach()].name}</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="gender"><span class="lbl">מגדר</span><span class="muted">${S.gender === "woman" ? "אישה" : "גבר"}</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="rem"><span class="lbl">תזכורות</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="kab"><span class="lbl">הקבלות שלי</span>${icon("chevron_left", "chev")}</button>
           <button class="li" data-a="key"><span class="lbl">חיבור הצ'אט (Gemini)</span><span class="muted">${S.geminiKey ? "מחובר" : "לא מחובר"}</span>${icon("chevron_left", "chev")}</button>
         </div>
         <div class="list" style="margin-top:14px"><button class="li" data-a="reset" style="color:#C0503A"><span class="lbl">איפוס והתחלה מחדש</span></button></div>
-        <p class="muted center" style="font-size:12.5px;line-height:1.6;margin-top:24px">טקסטים: ספריא (Sefaria) · סידור ספרד מצודה (CC-BY), תנ"ך עם ניקוד (נחלת הכלל).<br>איורים: Microsoft Fluent Emoji (MIT). אייקונים: Material Symbols.</p></div>`;
+        <p class="muted center" style="font-size:12.5px;line-height:1.6;margin-top:24px">טקסטים: ספריא (Sefaria) · סידור ספרד ואשכנז: מצודה (CC-BY) · עדות המזרח: מהדורת Shaliehsaboo (CC0) · תנ"ך עם ניקוד (נחלת הכלל).<br>איורים: Microsoft Fluent Emoji (MIT). אייקונים: Material Symbols.</p></div>`;
     };
     draw();
     el.onclick = (e) => {
@@ -422,6 +467,7 @@ export function openSettings() {
       if (a === "name") editName(draw);
       if (a === "age") sheet(`<h3>גיל</h3><input class="name-in num" id="ag" type="number" inputmode="numeric" value="${S.age}" style="margin:12px 0 16px"><button class="btn" id="s">שמירה</button>`, (sh, c) => {
         $("#s", sh).onclick = () => { const v = +$("#ag", sh).value; if (v > 0 && v < 130) { S.age = v; save(); } c(); draw(); }; });
+      if (a === "nusach") nusachSheet(() => { draw(); refreshRoot(); });
       if (a === "gender") { S.gender = S.gender === "woman" ? "man" : "woman"; save(); draw(); }
       if (a === "kab") import("./extras.js").then((m) => m.openMyKabbalot());
       if (a === "rem") import("./extras.js").then((m) => m.openReminders());
