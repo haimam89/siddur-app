@@ -1,6 +1,6 @@
 // App files: always ask the server first (bypassing the browser's 10-minute cache), offline copy as fallback.
 // Fonts, pictures and Sefaria texts: kept offline after the first time they are opened.
-const V = "neshama-v4";
+const V = "neshama-v5";
 const KEEP = "neshama-data-v1";
 const SHELL = ["./", "./index.html", "./css/app.css", "./js/app.js", "./js/util.js", "./js/data.js", "./js/sefaria.js", "./js/screens.js", "./js/extras.js", "./js/onboarding.js", "./js/notify.js", "./js/widgets.js", "./js/widget-draw.js", "./manifest.webmanifest", "./icons/icon-192.png"];
 self.addEventListener("install", (e) => {

@@ -4,7 +4,7 @@ import { heNum, hebrewParts, dayKey, addDays } from "./util.js";
 import { CARDS, WALL_PAPERS, WALL_SOFT, SPRIGS } from "./data.js";
 
 /* ---------- content ---------- */
-const TEHILLIM = [
+export const TEHILLIM = [
   ["ה׳ רֹעִי לֹא אֶחְסָר", "תהלים כ״ג:א׳"], ["שִׁוִּיתִי ה׳ לְנֶגְדִּי תָמִיד", "תהלים ט״ז:ח׳"], ["זֶה הַיּוֹם עָשָׂה ה׳ נָגִילָה וְנִשְׂמְחָה בוֹ", "תהלים קי״ח:כ״ד"],
   ["קַוֵּה אֶל ה׳ חֲזַק וְיַאֲמֵץ לִבֶּךָ", "תהלים כ״ז:י״ד"], ["גַּם כִּי אֵלֵךְ בְּגֵיא צַלְמָוֶת לֹא אִירָא רָע כִּי אַתָּה עִמָּדִי", "תהלים כ״ג:ד׳"],
   ["עֶזְרִי מֵעִם ה׳ עֹשֵׂה שָׁמַיִם וָאָרֶץ", "תהלים קכ״א:ב׳"], ["הָרֹפֵא לִשְׁבוּרֵי לֵב וּמְחַבֵּשׁ לְעַצְּבוֹתָם", "תהלים קמ״ז:ג׳"],
@@ -16,7 +16,7 @@ const TEHILLIM = [
   ["הוֹדוּ לַה׳ כִּי טוֹב כִּי לְעוֹלָם חַסְדּוֹ", "תהלים קל״ו:א׳"], ["יְהִי חַסְדְּךָ ה׳ עָלֵינוּ כַּאֲשֶׁר יִחַלְנוּ לָךְ", "תהלים ל״ג:כ״ב"],
   ["לִמְנוֹת יָמֵינוּ כֵּן הוֹדַע וְנָבִא לְבַב חָכְמָה", "תהלים צ׳:י״ב"],
 ];
-const WISDOM = [
+export const WISDOM = [
   ["אִם אֵין אֲנִי לִי, מִי לִי", "אבות א׳:י״ד"], ["אֵיזֶהוּ עָשִׁיר? הַשָּׂמֵחַ בְּחֶלְקוֹ", "אבות ד׳:א׳"], ["הֱוֵי מְקַבֵּל אֶת כָּל הָאָדָם בְּסֵבֶר פָּנִים יָפוֹת", "אבות א׳:ט״ו"],
   ["לֹא עָלֶיךָ הַמְּלָאכָה לִגְמֹר", "אבות ב׳:ט״ז"], ["כָּל הָעוֹלָם כֻּלּוֹ גֶּשֶׁר צַר מְאֹד, וְהָעִקָּר לֹא לְפַחֵד כְּלָל", "רבי נחמן מברסלב"],
   ["מִצְוָה גְּדוֹלָה לִהְיוֹת בְּשִׂמְחָה תָּמִיד", "רבי נחמן מברסלב"], ["אִם אַתָּה מַאֲמִין שֶׁיְּכוֹלִים לְקַלְקֵל, תַּאֲמִין שֶׁיְּכוֹלִים לְתַקֵּן", "רבי נחמן מברסלב"],
@@ -25,7 +25,7 @@ const WISDOM = [
   ["אֵיזֶהוּ חָכָם? הַלּוֹמֵד מִכָּל אָדָם", "אבות ד׳:א׳"], ["שֶׁבַע יִפּוֹל צַדִּיק וָקָם", "משלי כ״ד:ט״ז"], ["מַיִם רַבִּים לֹא יוּכְלוּ לְכַבּוֹת אֶת הָאַהֲבָה", "שיר השירים ח׳:ז׳"],
   ["עַל כָּל פְּשָׁעִים תְּכַסֶּה אַהֲבָה", "משלי י׳:י״ב"], ["וְאָהַבְתָּ לְרֵעֲךָ כָּמוֹךָ", "ויקרא י״ט:י״ח"], ["דַּע מֵאַיִן בָּאתָ וּלְאָן אַתָּה הוֹלֵךְ", "אבות ג׳:א׳"],
 ];
-const CHIZUK = [
+export const CHIZUK = [
   "גם יום קשה נגמר, ומחר מתחיל מחדש.", "תפילה אחת קטנה יכולה לשנות את כל היום.", "כל צעד קטן הוא חלק מהדרך.", "מה שנועד לך, ימצא אותך.",
   "הלב תמיד יודע לחזור הביתה.", "יש כוח גדול בעקביות שקטה.", "רגע של הודיה משנה את כל המבט.", "אפשר להתחיל מחדש בכל רגע.",
   "השמחה פותחת את כל השערים.", "מספיק לעשות היום את מה שאפשר היום.", "האור תמיד חזק מהחושך.", "הודיה על מה שיש פותחת את הלב למה שיבוא.",
@@ -38,6 +38,24 @@ export function verseFor(d, content = "both") {
   return pool[(dayNum(d) * 7) % pool.length];
 }
 export const chizukFor = (d, slot) => CHIZUK[(dayNum(d) * 6 + slot) % CHIZUK.length];
+
+/* ---------- the library: everything a text widget can show, plus your own sentences ---------- */
+export const LIB_CATS = [["all", "הכל"], ["mine", "שלי"], ["tehillim", "תהילים"], ["wisdom", "חכמה"], ["chizuk", "חיזוק"]];
+export function libraryItems(custom = []) {
+  return [
+    ...custom.map((x) => ({ t: x.t, s: x.s || "", cat: "mine" })),
+    ...TEHILLIM.map(([t, s]) => ({ t, s, cat: "tehillim" })),
+    ...WISDOM.map(([t, s]) => ({ t, s, cat: "wisdom" })),
+    ...CHIZUK.map((t) => ({ t, s: "", cat: "chizuk" })),
+  ];
+}
+// what a text widget shows: your chosen sentences (one = always that one, several = a different one each day),
+// otherwise the automatic daily choice
+export function textFor(id, d, slot, st) {
+  const mine = (st.widgetTexts || {})[id] || [];
+  if (mine.length) { const it = mine[(dayNum(d) + (id === "chizuk" ? slot : 0)) % mine.length]; return [it.t, it.s || ""]; }
+  return id === "chizuk" ? [chizukFor(d, slot), ""] : verseFor(d, st.widgetContent);
+}
 const heDate = (d) => { const h = hebrewParts(d); return `${heNum(h.day)} ב${h.month}`; };
 const JOURNEY_IDS = ["modeh", "shacharit", "tehillim_yomi", "tehillim_ishi", "maariv"];
 
@@ -96,16 +114,17 @@ export async function drawWidget(id, look, st, d = new Date(), slot = Math.floor
   const top = fb.top + fb.size, mid = (top + h - 8) / 2; // content sits under the flower
   const textW = w - (def.wide ? 56 : 28);
   if (id === "verse") {
-    const [v, src] = verseFor(d, st.widgetContent);
+    const [v, src] = textFor("verse", d, slot, st);
     g.fillStyle = ink; g.font = `700 ${def.wide ? 17 : 14.5}px 'Frank Ruhl Libre'`; const lines = wrapLines(g, v, textW).slice(0, 3);
     const lh = def.wide ? 22 : 19, y0 = mid - (lines.length * lh) / 2 + 2;
     lines.forEach((l, i) => g.fillText(l, w / 2, y0 + i * lh));
     g.font = "500 10.5px 'Noto Sans Hebrew'"; g.fillStyle = sub; g.fillText(src, w / 2, y0 + lines.length * lh - 3);
   }
   if (id === "chizuk") {
-    g.fillStyle = ink; g.font = `500 ${def.wide ? 15.5 : 13}px 'Noto Sans Hebrew'`; const lines = wrapLines(g, chizukFor(d, slot), textW).slice(0, 3);
-    const lh = def.wide ? 22 : 18, y0 = mid - ((lines.length - 1) * lh) / 2;
+    g.fillStyle = ink; g.font = `500 ${def.wide ? 15.5 : 13}px 'Noto Sans Hebrew'`; const [ct, cs] = textFor("chizuk", d, slot, st), lines = wrapLines(g, ct, textW).slice(0, 3);
+    const lh = def.wide ? 22 : 18, y0 = mid - ((lines.length - 1) * lh) / 2 - (cs ? 7 : 0);
     lines.forEach((l, i) => g.fillText(l, w / 2, y0 + i * lh));
+    if (cs) { g.font = "500 10.5px 'Noto Sans Hebrew'"; g.fillStyle = sub; g.fillText(cs, w / 2, y0 + lines.length * lh); }
   }
   if (id === "streak") {
     const k = dayKey(d), y1 = dayKey(addDays(d, -1)), y2 = dayKey(addDays(d, -2)), sk = st.streak || {};

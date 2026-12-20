@@ -37,7 +37,11 @@ const CHIZUK = [
 ];
 
 /* ---------- settings from the widget parameter ---------- */
-const P = String(args.widgetParameter || "").toLowerCase().split(/[\s,]+/).filter(Boolean);
+const RAW = String(args.widgetParameter || "");
+const SETTINGS = RAW.split("|")[0], CHOSEN_PART = RAW.split("|").slice(1).join(" ");
+const P = SETTINGS.toLowerCase().split(/[\s,]+/).filter(Boolean);
+// your chosen sentences (from the library on the setup page): "text ~ source ; text ~ source"
+const CHOSEN = CHOSEN_PART.split(";").map((x) => x.trim()).filter(Boolean).map((x) => { const [t, s = ""] = x.split("~").map((y) => y.trim()); return [t, s]; });
 const has = (...w) => w.some((x) => P.includes(x));
 const TYPE = has("חיזוק", "chizuk") ? "chizuk" : has("פרשה", "פרשת", "parasha") ? "parasha" : "verse";
 const PAPERS = { cream: ["שמנת"], rose: ["ורדרד", "ורוד"], sage: ["מרווה"], lavender: ["לבנדר", "סגול"] };
@@ -115,15 +119,18 @@ function line(t, font, color) {
 }
 w.addSpacer();
 if (TYPE === "verse") {
-  const [v, src] = verseFor(now);
+  const [v, src] = CHOSEN.length ? CHOSEN[dayNum(now) % CHOSEN.length] : verseFor(now);
   const t = line(v, new Font("NewPeninimMT-Bold", small ? 15 : large ? 26 : 18), ink);
   t.minimumScaleFactor = 0.6; t.lineLimit = 3;
   w.addSpacer(6);
   line(src, Font.mediumSystemFont(small ? 10 : 11), sub);
 }
 if (TYPE === "chizuk") {
-  const t = line(chizukFor(now, Math.floor(now.getHours() / 4)), Font.mediumSystemFont(small ? 13 : large ? 20 : 15.5), ink);
-  t.minimumScaleFactor = 0.6;
+  const slot = Math.floor(now.getHours() / 4);
+  const [ct, cs] = CHOSEN.length ? CHOSEN[(dayNum(now) + slot) % CHOSEN.length] : [chizukFor(now, slot), ""];
+  const t = line(ct, Font.mediumSystemFont(small ? 13 : large ? 20 : 15.5), ink);
+  t.minimumScaleFactor = 0.6; t.lineLimit = 3;
+  if (cs) { w.addSpacer(5); line(cs, Font.mediumSystemFont(small ? 10 : 11), sub); }
 }
 if (TYPE === "parasha") {
   const name = await parasha();
