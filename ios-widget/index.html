@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>ווידג'ט לאייפון · הנשמה שלי</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+body{margin:0;font-family:-apple-system,"Noto Sans Hebrew",sans-serif;background:linear-gradient(#F4D3B8,#FCF1E7 40%);color:#24344F;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:28px 18px 50px}
+h1{font-size:26px;margin:6px 0 4px}.muted{color:rgba(36,52,79,.65);font-size:14.5px;line-height:1.6}
+.card{background:#fff;border-radius:22px;box-shadow:0 4px 18px rgba(120,80,40,.12);padding:16px 18px;margin:14px 0}
+ol{margin:0;padding-inline-start:20px;line-height:1.9;font-size:15.5px}
+code{background:#F3EBDC;border-radius:6px;padding:1px 6px;font-size:14px;white-space:nowrap}
+button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:700;background:#E99A5F;color:#fff;text-decoration:none;font-family:inherit}
+.btn.sec{background:#fff;color:#C9824A;box-shadow:inset 0 0 0 2px #E99A5F;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:6px 0;border-bottom:1px solid #F3EBDC}td:first-child{font-weight:700;width:40%}
+#ok{display:none;text-align:center;color:#4E8A5A;font-weight:700;margin-top:8px}
+</style></head><body><main>
+<a href="../" style="color:#C9824A;text-decoration:none;font-size:15px">→ חזרה לאפליקציה</a>
+<h1>ווידג'ט לאייפון</h1>
+<p class="muted">פסוק היום, חיזוק או פרשת השבוע על מסך הבית, מתחלפים לבד. בעזרת האפליקציה החינמית Scriptable.</p>
+<div class="card"><ol>
+<li>מתקינים את <b>Scriptable</b> מה־App Store (חינם).</li>
+<li>לוחצים כאן על <b>העתק סקריפט</b>.</li>
+<li>פותחים את Scriptable ← <b>+</b> למעלה ← מדביקים ← לוחצים על השם למעלה וקוראים לו <b>הנשמה שלי</b> ← <b>Done</b>.</li>
+<li>לחיצה ארוכה על מסך הבית ← <b>+</b> ← Scriptable ← בוחרים גודל ← <b>הוסף ווידג'ט</b>.</li>
+<li>לחיצה ארוכה על הווידג'ט ← <b>עריכת ווידג'ט</b>: ב־Script בוחרים <b>הנשמה שלי</b>, וב־Parameter כותבים מה להציג (ראו למטה).</li>
+</ol></div>
+<button id="copy">העתק סקריפט</button><div id="ok">הועתק ✓ עכשיו להדביק ב־Scriptable</div>
+<a class="btn sec" href="https://apps.apple.com/app/scriptable/id1405459188">להורדת Scriptable</a>
+<div class="card"><b>מה לכתוב ב־Parameter</b><p class="muted" style="margin:4px 0 8px">אפשר לשלב כמה מילים, למשל <code>חיזוק שמנת</code> או <code>פסוק תהילים</code>. ריק = פסוק היום עם תמונה.</p>
+<table><tr><td>פסוק</td><td>פסוק מתחלף בכל יום</td></tr><tr><td>חיזוק</td><td>משפט חיזוק, מתחלף כל כמה שעות</td></tr><tr><td>פרשה</td><td>פרשת השבוע ותאריך השבת</td></tr>
+<tr><td>תהילים / חכמה / שניהם</td><td>מאיפה הפסוקים</td></tr><tr><td>תמונה / תכלת / מרווה / שמנת / ורוד / לילה / אפרסק</td><td>המראה</td></tr></table></div>
+<p class="muted">אפשר להוסיף כמה ווידג'טים, כל אחד עם Parameter אחר. לחיצה על הווידג'ט פותחת את האפליקציה.</p>
+</main>
+<script>
+let code = "";
+fetch("neshama.js", { cache: "no-store" }).then(r => r.text()).then(t => code = t);
+document.getElementById("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(code); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  document.getElementById("ok").style.display = "block";
+};
+</script></body></html>

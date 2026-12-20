@@ -155,7 +155,7 @@ export function openWidgetGallery() {
       if (lk) { S.widgetLooks = { ...(S.widgetLooks || {}), [id]: lk.dataset.look }; save(); $$("[data-look]", card).forEach((b) => b.classList.toggle("on", b === lk)); paint(card); syncWidgets(true); return; }
       if (e.target.closest("[data-add]")) {
         const P = W();
-        if (!P) return toast("ווידג'טים זמינים באפליקציה לאנדרואיד");
+        if (!P) { if (/iPhone|iPad/.test(navigator.userAgent)) location.href = "ios-widget/"; else toast("ווידג'טים זמינים באפליקציה לאנדרואיד ובאייפון"); return; }
         await pushFrames(id);
         const r = await P.pin({ type: id }).catch(() => ({ ok: false }));
         if (!r.ok) toast("לחיצה ארוכה על מסך הבית ← ווידג'טים ← הנשמה שלי");
