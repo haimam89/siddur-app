@@ -32,7 +32,7 @@ button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;bor
 .libadd{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.libadd input{border:1.5px solid #EADFD2;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
 .todaybar{display:flex;align-items:center;gap:10px;border:2px solid #E99A5F;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}.todaybar span{flex:1}.todaybar small{color:rgba(36,52,79,.6)}
 .todaybar button,.ltoday{all:unset;cursor:pointer;flex:none;font-size:13px;font-weight:700;padding:6px 10px;border-radius:12px;background:#FBE6D5;color:#B9683A}.ltoday.on{background:#E99A5F;color:#fff}
-#param{font-size:17px;font-weight:700;word-break:break-word;text-align:center;background:#F6EEE4;border-radius:14px;padding:12px;margin:8px 0 10px;letter-spacing:.3px}
+#param{-webkit-user-select:text;user-select:text;font-size:17px;font-weight:700;word-break:break-word;text-align:center;background:#F6EEE4;border-radius:14px;padding:12px;margin:8px 0 10px;letter-spacing:.3px}
 </style></head><body><main>
 <a href="../" style="color:#C9824A;text-decoration:none;font-size:15px">→ חזרה לאפליקציה</a>
 <h1>ווידג'ט לאייפון</h1>
@@ -44,6 +44,9 @@ button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;bor
 <li>פותחים את Scriptable ← <b>+</b> למעלה ← מדביקים ← לוחצים על השם למעלה וקוראים לו <b>הנשמה שלי</b> ← <b>Done</b>.</li>
 </ol>
 <button id="copyScript" style="margin-top:12px">העתק סקריפט</button><div class="ok" id="ok1">הועתק ✓ עכשיו להדביק ב־Scriptable</div>
+<div id="manual" style="display:none;margin-top:10px"><p class="muted" style="margin:0 0 6px">אם ההדבקה ריקה: לחיצה ארוכה בתוך התיבה ← <b>בחר הכל</b> ← <b>העתק</b>.</p>
+<textarea id="codeBox" readonly rows="7" dir="ltr" style="width:100%;box-sizing:border-box;border:1.5px solid #EADFD2;border-radius:12px;padding:8px;font:12px/1.4 monospace"></textarea></div>
+<p style="text-align:center;margin:8px 0 0"><a href="#" id="showCode" style="color:#C9824A;font-size:14px">הצג את הסקריפט</a></p>
 <a class="btn sec" href="https://apps.apple.com/app/scriptable/id1405459188">להורדת Scriptable</a></div>
 
 <div class="card"><h2>2. מעצבים את הווידג'ט</h2>
@@ -61,6 +64,47 @@ button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;bor
 <li>ב־<b>Script</b> בוחרים <b>הנשמה שלי</b>, וב־<b>Parameter</b> מדביקים את מה שהעתקתם.</li>
 </ol><p class="muted" style="margin:10px 0 0">רוצים עוד ווידג'ט? מעצבים שוב, מעתיקים Parameter חדש ומוסיפים עוד אחד. לחיצה על הווידג'ט פותחת את האפליקציה.</p></div>
 </main>
+<script>
+// Copying on iPhone: Safari allows it only straight from the tap, so the text is handed over as a promise
+// (ClipboardItem). If that is refused, the script is shown selected in a box to copy by hand.
+(function () {
+  var code = "";
+  var ready = fetch("neshama.js", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (t) { code = t; document.getElementById("codeBox").value = t; return t; });
+  function showOk(id) { var o = document.getElementById(id); o.style.display = "block"; setTimeout(function () { o.style.display = "none"; }, 3000); }
+  function showManual() {
+    document.getElementById("manual").style.display = "block";
+    var ta = document.getElementById("codeBox"); ta.focus(); ta.setSelectionRange(0, ta.value.length);
+  }
+  function legacy(ta) { // old way, works in most browsers when the box is visible
+    try { ta.removeAttribute("readonly"); ta.focus(); ta.setSelectionRange(0, ta.value.length); var ok = document.execCommand("copy"); ta.setAttribute("readonly", ""); return ok; } catch (e) { return false; }
+  }
+  window.copyText = function (getText, okId, onFail) {
+    var p = Promise.resolve(getText());
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      try {
+        var item = new ClipboardItem({ "text/plain": p.then(function (t) { return new Blob([t], { type: "text/plain" }); }) });
+        navigator.clipboard.write([item]).then(function () { showOk(okId); }, function () { tryText(); });
+        return;
+      } catch (e) {}
+    }
+    tryText();
+    function tryText() {
+      p.then(function (t) {
+        if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { showOk(okId); });
+        throw new Error("no clipboard");
+      }).catch(function () { onFail(); });
+    }
+  };
+  document.getElementById("copyScript").addEventListener("click", function () {
+    copyText(function () { return code || ready; }, "ok1", function () {
+      document.getElementById("manual").style.display = "block";
+      if (legacy(document.getElementById("codeBox"))) showOk("ok1"); else showManual();
+    });
+  });
+  document.getElementById("showCode").addEventListener("click", function (e) { e.preventDefault(); showManual(); });
+})();
+</script>
 <script type="module">
 import { drawWidget, pickerRows, setBase, WBG, WFLOWERS, libraryItems, LIB_CATS } from "../js/widget-draw.js";
 setBase("../");
@@ -91,8 +135,6 @@ fetch("https://www.sefaria.org/api/calendars?timezone=Asia/Jerusalem&diaspora=0"
   const it = (j.calendar_items || []).find((i) => i.title && i.title.en === "Parashat Hashavua");
   if (it) { parashaName = it.displayValue.he.replace(/^פרשת\s*/, ""); render(); } }).catch(() => {});
 const chips = (el, list, cur, key) => { el.innerHTML = list.map(([k, he]) => `<button data-${key}="${k}" class="${cur === k ? "on" : ""}">${he}</button>`).join(""); };
-let code = "";
-fetch("neshama.js", { cache: "no-store" }).then((r) => r.text()).then((t) => (code = t));
 async function render() {
   chips($("#types"), TYPES, st.type, "t"); chips($("#contents"), CONTENTS, st.content, "c");
   $("#contentRow").style.display = st.type === "verse" && st.mode.verse === "auto" ? "" : "none";
@@ -133,10 +175,13 @@ document.body.addEventListener("click", async (e) => {
     st.mine[st.type] = sel.some((x) => x[0] === it.t) ? sel.filter((x) => x[0] !== it.t) : [...sel, [it.t, it.s]]; return render(); }
   const b = e.target.closest("[data-t],[data-c],[data-bg],[data-fl]");
   if (b) { const d = b.dataset; if (d.t) st.type = d.t; if (d.c) st.content = d.c; if (d.bg) st.look.bg = d.bg; if (d.fl) st.look.fl = d.fl; render(); return; }
-  const copy = async (text, ok) => { try { await navigator.clipboard.writeText(text); } catch (er) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  const copyOld = async (text, ok) => { try { await navigator.clipboard.writeText(text); } catch (er) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
     $(ok).style.display = "block"; setTimeout(() => ($(ok).style.display = "none"), 2500); };
-  if (e.target.closest("#copyScript")) copy(code, "#ok1");
-  if (e.target.closest("#copyParam")) copy($("#param").textContent, "#ok2");
+  if (e.target.closest("#copyParam")) window.copyText(() => $("#param").textContent, "ok2", () => {
+    // couldn't copy: select the parameter text so it can be copied by hand
+    const r = document.createRange(); r.selectNodeContents($("#param")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    alertBox("לחיצה ארוכה על הטקסט המסומן ← העתק"); });
 });
+function alertBox(msg) { const o = $("#ok2"); o.textContent = msg; o.style.color = "#B9683A"; o.style.display = "block"; setTimeout(() => { o.style.display = "none"; o.textContent = "הועתק ✓"; o.style.color = ""; }, 4000); }
 render();
 </script></body></html>
